@@ -1,0 +1,129 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using _2380602044_NguyenPhucHuuThanh_BTCN.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Hệ thống Quản lý Kho</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand font-weight-bold text-primary" asp-area="" asp-controller="Home" asp-action="Index">📦 WMS SYSTEM</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                        </li>
+
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark font-weight-bold text-success" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        ⚙️ Quản lý hệ thống
+                                    </a>
+                                    <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                                        <li><a class="dropdown-item" asp-controller="Warehouses" asp-action="Index">Quản lý Kho</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Locations" asp-action="Index">Vị trí lưu trữ</a></li>
+                                        <li><a class="dropdown-item" asp-controller="ProductCategories" asp-action="Index">Danh mục hàng hóa</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Products" asp-action="Index">Cấu hình Sản phẩm & Định mức</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item font-weight-bold text-primary" asp-controller="Users" asp-action="Index">👥 Phân quyền thành viên</a></li>
+                                    </ul>
+                                </li>
+                            }
+
+                            @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("WarehouseStaff")))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark font-weight-bold d-flex align-items-center gap-2"
+                                       asp-controller="ProductMedia"
+                                       asp-action="Index">
+                                        🖼️ <span>Quản lý ảnh sản phẩm</span>
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("WarehouseStaff"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark font-weight-bold text-warning" href="#" id="warehouseDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        🏭 Nghiệp vụ Kho
+                                    </a>
+                                    <ul class="dropdown-menu" aria-labelledby="warehouseDropdown">
+                                        <li><a class="dropdown-item" asp-controller="GoodsReceipts" asp-action="Index">Nhập hàng</a></li>
+                                        <li><a class="dropdown-item" asp-controller="GoodsIssues" asp-action="Index">Xuất hàng</a></li>
+                                        <li><a class="dropdown-item" asp-controller="TransferOrders" asp-action="Index">Chuyển kho nội bộ</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" asp-controller="StockCounts" asp-action="Index">Kiểm kê kho</a></li>
+                                        <li><a class="dropdown-item" asp-controller="StockAdjustments" asp-action="Index">Xử lý chênh lệch</a></li>
+                                        <li><a class="dropdown-item" asp-controller="InventoryTransactions" asp-action="Index">Nhật ký biến động</a></li>
+                                    </ul>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Inventories" asp-action="Index">📊 Tra cứu tồn kho</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Products" asp-action="Index">📦 Hàng hóa</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav d-flex align-items-center">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item d-flex align-items-center">
+                                <span class="nav-link text-dark font-weight-bold me-2">👋 Xin chào, @User.Identity?.Name!</span>
+                            </li>
+                            <li class="nav-item">
+                                <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="nav-link btn btn-link text-danger border-0 bg-transparent m-0" style="text-decoration: none;">Đăng xuất</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark fw-semibold" asp-controller="Account" asp-action="Register">Đăng ký</a>
+                            </li>
+                            <li class="nav-item ms-2">
+                                <a class="btn btn-sm btn-primary px-3 fw-bold shadow-sm" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted text-center py-3 bg-light mt-5">
+        <div class="container">
+            &copy; 2026 - Quản Lý Kho Hàng Hóa - Đồ án thực hành C#
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

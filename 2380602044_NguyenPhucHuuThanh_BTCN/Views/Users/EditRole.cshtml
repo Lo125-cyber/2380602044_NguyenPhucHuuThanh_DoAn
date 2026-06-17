@@ -1,0 +1,32 @@
+﻿@{
+    ViewData["Title"] = "Thay đổi quyền thành viên";
+}
+
+<div class="container my-4" style="max-width: 550px;">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white font-weight-bold">
+            🛡️ THAY ĐỔI VAI TRÒ THÀNH VIÊN
+        </div>
+        <div class="card-body">
+            <p><span class="text-muted">Nhân viên:</span> <strong class="fs-5 text-dark">@ViewBag.FullName</strong></p>
+            <p><span class="text-muted">Tài khoản Email:</span> <code>@ViewBag.UserEmail</code></p>
+            <p><span class="text-muted">Vai trò hiện tại:</span> <span class="badge bg-secondary">@ViewBag.CurrentRole</span></p>
+
+            <hr>
+
+            <form asp-action="EditRole" method="post">
+                <input type="hidden" name="userId" value="@ViewBag.UserId" />
+
+                <div class="form-group mb-4">
+                    <label class="form-label font-weight-bold text-danger">Chọn vai trò mới cần chỉ định:</label>
+                    <select name="newRole" class="form-select form-control" asp-items="ViewBag.RolesList"></select>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">Hủy bỏ</a>
+                    <button type="submit" class="btn btn-success px-4 font-weight-bold shadow-sm">Cập nhật ngay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

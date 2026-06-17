@@ -1,0 +1,65 @@
+﻿@model IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Models.GoodsIssueDetail>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Quantity)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ProductNameSnapshot)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.UnitSnapshot)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GoodsIssue)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Product)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Location)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Quantity)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ProductNameSnapshot)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.UnitSnapshot)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.GoodsIssue.IssueNo)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Product.ProductName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Location.LocationCode)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

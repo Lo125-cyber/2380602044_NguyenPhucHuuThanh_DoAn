@@ -1,0 +1,59 @@
+﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.StockCountDetail
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>StockCountDetail</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="form-group">
+                <label asp-for="StockCountId" class="control-label"></label>
+                <select asp-for="StockCountId" class="form-control" asp-items="ViewBag.StockCountId"></select>
+                <span asp-validation-for="StockCountId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ProductId" class="control-label"></label>
+                <select asp-for="ProductId" class="form-control" asp-items="ViewBag.ProductId"></select>
+                <span asp-validation-for="ProductId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="LocationId" class="control-label"></label>
+                <select asp-for="LocationId" class="form-control" asp-items="ViewBag.LocationId"></select>
+                <span asp-validation-for="LocationId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="SystemQty" class="control-label"></label>
+                <input asp-for="SystemQty" class="form-control" />
+                <span asp-validation-for="SystemQty" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ActualQty" class="control-label"></label>
+                <input asp-for="ActualQty" class="form-control" />
+                <span asp-validation-for="ActualQty" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Difference" class="control-label"></label>
+                <input asp-for="Difference" class="form-control" />
+                <span asp-validation-for="Difference" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

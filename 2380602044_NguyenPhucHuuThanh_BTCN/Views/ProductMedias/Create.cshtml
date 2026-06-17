@@ -1,0 +1,39 @@
+﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.ProductMedia
+
+@{
+    ViewData["Title"] = "Thêm mới đa phương tiện";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm" style="max-width: 600px; margin: 0 auto;">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">🖼️ Tải Lên Nhiều Ảnh & Video Sản Phẩm</h4>
+        </div>
+        <div class="card-body">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+                <div class="form-group mb-3">
+                    <label asp-for="ProductId" class="control-label fw-bold mb-1">Sản phẩm áp dụng</label>
+                    <select asp-for="ProductId" class="form-control" asp-items="ViewBag.ProductId">
+                        <option value="">-- Chọn sản phẩm --</option>
+                    </select>
+                    <span asp-validation-for="ProductId" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="control-label fw-bold mb-1">Chọn các file đính kèm (Ảnh / Video)</label>
+                    <input type="file" name="mediaFiles" class="form-control" multiple accept="image/*,video/*" required />
+                    <small class="text-muted d-block mt-1">Bạn có thể giữ phím Ctrl để click chọn nhiều file ảnh (.jpg, .png) hoặc video (.mp4) cùng lúc.</small>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success px-4">🚀 Tải lên hệ thống</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

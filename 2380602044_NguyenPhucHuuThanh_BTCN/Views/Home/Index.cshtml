@@ -1,0 +1,110 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Trang chủ - Hệ thống WMS";
+}
+
+<div class="container mt-4">
+    <div class="jumbotron bg-light p-4 rounded shadow-sm">
+        <h1 class="display-5 text-primary">📦 Hệ Thống Quản Lý Kho (WMS)</h1>
+        <p class="lead">Chào mừng bạn đã quay trở lại hệ thống điều phối hàng hóa thời gian thực.</p>
+    </div>
+
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        <div class="row mt-4">
+            <div class="col-md-7">
+                <div class="card p-3 shadow-sm">
+                    <h5>📊 Hoạt động trong ca trực</h5>
+                    <p class="text-muted">Nhân viên kho phối hợp với Sales tại khung chat bên cạnh để cập nhật trạng thái xuất nhập kệ hàng nhanh nhất.</p>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">💬 Kênh Chat Nội Bộ Staff</h5>
+                        <span class="badge bg-success">Online</span>
+                    </div>
+                    <div class="card-body bg-light" id="messagesList" style="height: 320px; overflow-y: auto; font-size: 14px;">
+                        <div class="text-center text-muted my-2" id="chatLoading">System: Đang kết nối máy chủ Socket...</div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <div class="input-group">
+                            <input type="text" id="messageInput" class="form-control" placeholder="Nhập tin nhắn phối hợp kho..." autocomplete="off" />
+                            <button class="btn btn-primary" id="sendButton" type="button">Gửi</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+
+    <script>
+        // 1. Khởi tạo kết nối đến cổng socket /chatHub đã cấu hình ở Program.cs
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .build();
+
+        const currentEmail = "@User.FindFirst(ClaimTypes.Email)?.Value";
+
+        // 2. Lắng nghe sự kiện "ReceiveMessage" từ Server gửi về cho tất cả mọi người
+        connection.on("ReceiveMessage", function (fullName, email, message, timeSent) {
+            const chatBox = document.getElementById("messagesList");
+
+            // Kiểm tra xem tin nhắn là của chính mình gửi hay người khác gửi để đổi màu sắc
+            const isMe = email === currentEmail;
+            const alignment = isMe ? "text-end" : "text-start";
+            const bgClass = isMe ? "bg-primary text-white" : "bg-white text-darkborder";
+
+            const msgHtml = `
+                <div class="${alignment} mb-3">
+                    <small class="text-muted d-block" style="font-size:11px;">${fullName} (${timeSent})</small>
+                    <div class="d-inline-block p-2 rounded shadow-sm max-width-75 ${bgClass}" style="word-break: break-word; text-align: left;">
+                        ${message}
+                    </div>
+                </div>
+            `;
+
+            chatBox.innerHTML += msgHtml;
+            // Tự động cuộn khung chat xuống tin nhắn mới nhất
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+
+        // 3. Tiến hành kết nối Socket
+        connection.start().then(function () {
+            document.getElementById("chatLoading").innerText = "🔔 Đã kết nối phòng chat công việc!";
+            document.getElementById("sendButton").disabled = false;
+        }).catch(function (err) {
+            return console.error(err.toString());
+        });
+
+        // 4. Xử lý sự kiện bấm nút Gửi tin nhắn
+        document.getElementById("sendButton").addEventListener("click", function (event) {
+            sendMessage();
+        });
+
+        // Bấm phím Enter cũng gửi được tin nhắn
+        document.getElementById("messageInput").addEventListener("keyup", function (event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const input = document.getElementById("messageInput");
+            const msg = input.value.trim();
+            if (msg.length > 0) {
+                // Gọi hàm SendMessage bên trong file ChatHub.cs của Server
+                connection.invoke("SendMessage", msg).catch(function (err) {
+                    return console.error(err.toString());
+                });
+                input.value = ""; // Xóa trống ô nhập liệu sau khi gửi xong
+                input.focus();
+            }
+        }
+    </script>
+}

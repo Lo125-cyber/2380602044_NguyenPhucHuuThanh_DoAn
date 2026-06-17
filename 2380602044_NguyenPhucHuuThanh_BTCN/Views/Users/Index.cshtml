@@ -1,0 +1,64 @@
+﻿@model IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Controllers.UserRoleDisplayViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý quyền người dùng";
+}
+
+<div class="container my-4">
+    <h2 class="text-primary font-weight-bold mb-4">👥 QUẢN LÝ THÀNH VIÊN & PHÂN QUYỀN</h2>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger shadow-sm">@TempData["ErrorMessage"]</div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success shadow-sm">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card shadow-sm">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th class="ps-3">Họ và Tên</th>
+                    <th>Email đăng nhập</th>
+                    <th>Quyền hiện tại</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="ps-3 font-weight-bold">@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td>
+                            @if (user.CurrentRole == "Admin")
+                            {
+                                <span class="badge bg-success px-3 py-1">Quản trị viên (Admin)</span>
+                            }
+                            else if (user.CurrentRole == "WarehouseStaff")
+                            {
+                                <span class="badge bg-warning text-dark px-3 py-1">Nhân viên Kho</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-info text-dark px-3 py-1">Kinh doanh</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @if (user.CurrentRole == "Admin")
+                            {
+                                <button class="btn btn-sm btn-secondary" disabled style="cursor: not-allowed;">🔒 Khóa bảo vệ</button>
+                            }
+                            else
+                            {
+                                <a asp-action="EditRole" asp-route-id="@user.UserId" class="btn btn-sm btn-primary px-3 shadow-sm">⚙️ Thay đổi quyền</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
