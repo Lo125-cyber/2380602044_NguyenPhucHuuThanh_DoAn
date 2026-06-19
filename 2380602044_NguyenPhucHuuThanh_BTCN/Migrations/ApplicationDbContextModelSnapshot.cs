@@ -457,6 +457,33 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
                     b.ToTable("Locations");
                 });
 
+            modelBuilder.Entity("_2380602044_NguyenPhucHuuThanh_BTCN.Models.OtpCode", b =>
+                {
+                    b.Property<int>("OtpCodeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OtpCodeId"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ExpiredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Used")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("OtpCodeId");
+
+                    b.ToTable("OtpCodes");
+                });
+
             modelBuilder.Entity("_2380602044_NguyenPhucHuuThanh_BTCN.Models.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -548,6 +575,10 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 

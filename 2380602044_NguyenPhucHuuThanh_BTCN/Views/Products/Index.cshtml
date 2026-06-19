@@ -1,77 +1,92 @@
 ﻿@model IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Models.Product>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Danh sách Sản phẩm";
 }
 
-<h1>Index</h1>
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="text-primary fw-bold mb-0">Quản Lý Sản Phẩm</h1>
+            <p class="text-muted mb-0">Xem và cấu hình danh mục sản phẩm, định mức tồn kho tối thiểu/tối đa</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary btn-lg shadow-sm">
+            Tạo Sản Phẩm Mới
+        </a>
+    </div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.SKU)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ProductName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Unit)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.MinStock)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.MaxStock)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Description)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Category)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IsDeleted)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.SKU)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.ProductName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Unit)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.MinStock)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.MaxStock)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Description)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Category.CategoryCode)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.IsDeleted)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-uppercase fs-7">
+                        <tr>
+                            <th class="ps-4 py-3">@Html.DisplayNameFor(model => model.SKU)</th>
+                            <th class="py-3">@Html.DisplayNameFor(model => model.ProductName)</th>
+                            <th class="py-3">@Html.DisplayNameFor(model => model.Category)</th>
+                            <th class="py-3 text-center">@Html.DisplayNameFor(model => model.Unit)</th>
+                            <th class="py-3 text-center">Định mức (Min / Max)</th>
+                            <th class="py-3">Trạng thái</th>
+                            <th class="py-3 text-center" style="width: 200px;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    Không có sản phẩm nào trong hệ thống.
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr class="@(item.IsDeleted ? "table-light text-muted" : "")">
+                                <td class="ps-4 fw-bold text-secondary">
+                                    @Html.DisplayFor(modelItem => item.SKU)
+                                </td>
+                                <td class="fw-semibold text-dark">
+                                    @Html.DisplayFor(modelItem => item.ProductName)
+                                    @if (!string.IsNullOrEmpty(item.Description))
+                                    {
+                                        <small class="d-block text-muted fw-normal text-truncate" style="max-width: 250px;">
+                                            @item.Description
+                                        </small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 rounded">
+                                        @Html.DisplayFor(modelItem => item.Category.CategoryCode)
+                                    </span>
+                                </td>
+                                <td class="text-center">@Html.DisplayFor(modelItem => item.Unit)</td>
+                                <td class="text-center">
+                                    <span class="text-danger fw-semibold">@item.MinStock</span>
+                                    <span class="text-muted">/</span>
+                                    <span class="text-success fw-semibold">@item.MaxStock</span>
+                                </td>
+                                <td>
+                                    @if (item.IsDeleted)
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger px-2.5 py-1.5 rounded">Đã xóa</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success-subtle text-success px-2.5 py-1.5 rounded">Hoạt động</span>
+                                    }
+                                </td>
+                                <td class="text-center pe-4">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning">Sửa</a>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info">Chi tiết</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">Xóa</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

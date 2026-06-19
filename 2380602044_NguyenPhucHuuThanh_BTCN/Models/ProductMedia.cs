@@ -13,6 +13,7 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Models
         public Product? Product { get; set; }
 
         public string FilePath { get; set; } = string.Empty;
+        public string PublicId { get; set; } = string.Empty;
 
         public string MediaType { get; set; } = string.Empty;
     }

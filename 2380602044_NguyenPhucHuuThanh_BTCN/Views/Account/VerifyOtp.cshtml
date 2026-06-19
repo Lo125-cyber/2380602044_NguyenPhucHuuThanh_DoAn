@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Xác thực OTP";
+    var email = TempData["Email"]?.ToString() ?? Context.Request.Query["email"].ToString();
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4>Nhập mã xác thực OTP</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-center text-muted">
+                        Chúng tôi đã gửi mã xác thực về email <strong>@email</strong>. Vui lòng kiểm tra và nhập vào ô bên dưới.
+                    </p>
+
+                    <form asp-controller="Account" asp-action="VerifyOtp" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <input type="hidden" name="email" value="@email" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Mã OTP (6 số)</label>
+                            <input type="text" name="otp" class="form-control text-center fs-4" placeholder="000000" 換 maxlength="6" required />
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Xác nhận đăng ký</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

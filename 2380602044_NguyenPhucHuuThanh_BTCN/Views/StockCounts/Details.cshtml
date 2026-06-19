@@ -1,36 +1,58 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.StockCount
 
-@{
-    ViewData["Title"] = "Details";
-}
-
-<h1>Details</h1>
-
-<div>
-    <h4>StockCount</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CountNo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CountNo)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CountDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CountDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Warehouse)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Warehouse.WarehouseCode)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+<div class="table-responsive">
+    <table class="table table-bordered table-striped table-hover align-middle">
+        <thead class="thead-dark">
+            <tr>
+                <th style="width: 8%;" class="text-center">STT</th>
+                <th style="width: 17%;">Mã SKU</th>
+                <th style="width: 40%;">Tên Sản Phẩm Kiểm Đếm</th>
+                <th style="width: 15%;" class="text-center">Vị Trí Kệ</th>
+                <th style="width: 20%;" class="text-right">Số Thực Tế (Actual)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @* ✅ SỬA LỖI CRASH: Thay .Any() bằng .Count để tránh lỗi Runtime Binder trên kiểu tập hợp dynamic *@
+            @if (Model.Details == null || Model.Details.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        <i class="fas fa-box-open mr-2"></i> Không tìm thấy danh sách sản phẩm nào được ghi nhận trong đợt kiểm kê này.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                int stt = 1;
+                @* ✅ SỬA VÒNG LẶP: Đảm bảo duyệt qua danh sách thực thể mạnh *@
+                foreach (var detail in Model.Details)
+                {
+                    <tr>
+                        <td class="text-center text-secondary font-weight-bold">@(stt++)</td>
+                        <td class="font-weight-bold text-dark">
+                            @(detail.Product?.SKU ?? "Chưa cập nhật")
+                        </td>
+                        <td class="text-dark">
+                            @(detail.Product?.ProductName ?? "Sản phẩm không tồn tại")
+                        </td>
+                        <td class="text-center">
+                            @if (detail.Location != null)
+                            {
+                                <span class="badge badge-info p-2 shadow-sm" style="font-size: 0.85rem;">
+                                    📍 @detail.Location.LocationCode
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted font-italic">-- Không có --</span>
+                            }
+                        </td>
+                        <td class="text-right font-weight-bold text-success" style="font-size: 1.1rem;">
+                            @detail.ActualQty.ToString("N0")
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
 </div>

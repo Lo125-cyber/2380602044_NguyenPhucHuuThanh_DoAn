@@ -1,45 +1,30 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.Warehouse
-
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Chỉnh sửa Kho hàng";
 }
 
-<h1>Edit</h1>
-
-<h4>Warehouse</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="WarehouseCode" class="control-label"></label>
-                <input asp-for="WarehouseCode" class="form-control" />
-                <span asp-validation-for="WarehouseCode" class="text-danger"></span>
+<div class="container mt-4">
+    <h3>Chỉnh sửa thông tin kho</h3>
+    <hr />
+    <form asp-action="Edit">
+        <input type="hidden" asp-for="Id" />
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="WarehouseCode" class="control-label fw-bold">Mã kho</label>
+                    <input asp-for="WarehouseCode" class="form-control" />
+                </div>
+                <div class="form-group mb-3">
+                    <label asp-for="WarehouseName" class="control-label fw-bold">Tên kho</label>
+                    <input asp-for="WarehouseName" class="form-control" />
+                </div>
+                <div class="form-group mb-3">
+                    <label asp-for="Address" class="control-label fw-bold">Địa chỉ</label>
+                    <input asp-for="Address" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-warning">Cập nhật</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
             </div>
-            <div class="form-group">
-                <label asp-for="WarehouseName" class="control-label"></label>
-                <input asp-for="WarehouseName" class="form-control" />
-                <span asp-validation-for="WarehouseName" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Address" class="control-label"></label>
-                <input asp-for="Address" class="form-control" />
-                <span asp-validation-for="Address" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
+        </div>
+    </form>
 </div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}

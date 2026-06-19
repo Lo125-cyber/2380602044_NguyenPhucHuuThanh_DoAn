@@ -1,47 +1,148 @@
 ﻿@model IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Models.ProductMedia>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Quản lý Thư viện Ảnh Sản phẩm";
 }
 
-<h1>Index</h1>
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="text-dark font-weight-bold mb-1">
+                <i class="fas fa-images text-secondary mr-2"></i> Quản Lý Thư Viện Ảnh & Media
+            </h3>
+            <p class="text-muted small mb-0">Quản lý danh sách hình ảnh, tài liệu kỹ thuật đính kèm cho từng sản phẩm trong hệ thống.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-dark px-4 py-2 font-weight-bold shadow-sm rounded">
+            <i class="fas fa-plus-circle text-warning mr-1"></i> Tải Lên Media Mới
+        </a>
+    </div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Product)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FilePath)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.MediaType)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Product.ProductName)
-            </td>
-                <td>
-                    <img src="@item.FilePath" alt="Ảnh sản phẩm" class="img-thumbnail" style="max-width: 80px; max-height: 80px;" />
-                </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.MediaType)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
+    <div class="card shadow border-0 rounded-lg">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th class="pl-4" style="width: 15%; text-align: center;">Hình Ảnh Xem Trước</th>
+                            <th style="width: 45%;">Sản Phẩm Đính Kèm</th>
+                            <th style="width: 20%;">Định Dạng File</th>
+                            <th class="text-center" style="width: 20%;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-5">
+                                    <i class="fas fa-photo-video fa-2x d-block mb-2"></i> Hệ thống chưa ghi nhận hình ảnh sản phẩm nào.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="text-center pl-4 py-3">
+                                        @if (!string.IsNullOrEmpty(item.FilePath))
+                                        {
+                                            <div class="d-inline-block shadow-sm rounded overflow-hidden bg-white p-1 border">
+                                                <img src="@item.FilePath"
+                                                     alt="Ảnh sản phẩm"
+                                                     style="width: 70px; height: 70px; object-fit: cover; display: block;"
+                                                     onerror="this.onerror=null; this.src='/images/no-image.png'; " />
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary p-2 small font-italic">Không có ảnh</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <div class="text-dark font-weight-bold" style="font-size: 1.05rem;">
+                                            @item.Product?.ProductName
+                                        </div>
+                                        <small class="text-muted">Mã SKU: @(item.Product?.SKU ?? "Chưa rõ")</small>
+                                    </td>
+
+                                    <td>
+                                        @if (item.MediaType?.ToLower() == "image" || item.MediaType?.ToLower() == "jpg" || item.MediaType?.ToLower() == "png")
+                                        {
+                                            @* Đã đổi sang badge-light và text-dark để chữ có màu đen *@
+                                            <span class="badge badge-light border px-3 py-2 font-weight-bold text-uppercase shadow-sm text-dark">
+                                                <i class="fas fa-image mr-1"></i> @item.MediaType
+                                            </span>
+                                        }
+                                        else if (item.MediaType?.ToLower() == "video" || item.MediaType?.ToLower() == "mp4")
+                                        {
+                                            <span class="badge badge-warning px-3 py-2 font-weight-bold text-uppercase shadow-sm text-dark">
+                                                <i class="fas fa-video mr-1"></i> @item.MediaType
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary px-3 py-2 font-weight-bold text-uppercase shadow-sm">
+                                                <i class="fas fa-file mr-1"></i> @(item.MediaType ?? "File")
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <div class="btn-group dropdown">
+                                            <button class="btn btn-sm btn-light border dropdown-toggle font-weight-bold custom-dropdown-btn"
+                                                    type="button"
+                                                    data-toggle="dropdown"
+                                                    aria-haspopup="true"
+                                                    aria-expanded="false">
+                                                <i class="fas fa-cog text-secondary mr-1"></i> Điều khiển
+                                            </button>
+                                            <div class="dropdown-menu dropdown-menu-right shadow border-0 py-2">
+                                                <a class="dropdown-item text-primary font-weight-bold py-2" asp-action="Details" asp-route-id="@item.Id">
+                                                    <i class="fas fa-info-circle mr-2 text-primary"></i> Xem chi tiết
+                                                </a>
+                                                <a class="dropdown-item text-secondary font-weight-bold py-2" asp-action="Edit" asp-route-id="@item.Id">
+                                                    <i class="fas fa-edit mr-2 text-secondary"></i> Thay đổi file
+                                                </a>
+                                                <div class="dropdown-divider"></div>
+                                                <a class="dropdown-item text-danger font-weight-bold py-2" asp-action="Delete" asp-route-id="@item.Id">
+                                                    <i class="fas fa-trash-alt mr-2 text-danger"></i> Gỡ bỏ ảnh
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ✅ GIẢI PHÁP SỬA LỖI ĐIỀU KHIỂN: Tự động bắt sự kiện click thủ công bằng jQuery phòng trường hợp thiếu Popper.js/Bootstrap.js bọc ngoài
+        $(document).ready(function () {
+            $('.custom-dropdown-btn').on('click', function (e) {
+                e.stopPropagation();
+                var $parent = $(this).closest('.dropdown');
+
+                // Đóng tất cả các menu điều khiển khác đang mở trên màn hình
+                $('.dropdown').not($parent).removeClass('show').find('.dropdown-menu').removeClass('show');
+
+                // Bật/tắt menu của dòng hiện tại
+                $parent.toggleClass('show');
+                $parent.find('.dropdown-menu').toggleClass('show');
+            });
+
+            // Khi người dùng click chuột ra bất kỳ vùng trống nào bên ngoài bảng, tự động ẩn menu đi
+            $(document).on('click', function (e) {
+                if (!$(e.target).closest('.dropdown').length) {
+                    $('.dropdown').removeClass('show').find('.dropdown-menu').removeClass('show');
+                }
+            });
+        });
+    </script>
 }
-    </tbody>
-</table>

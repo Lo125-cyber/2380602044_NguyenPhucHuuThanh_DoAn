@@ -1,60 +1,77 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.InventoryTransaction
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi Tiết Giao Dịch Kho";
 }
 
-<h1>Details</h1>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+            <div class="card shadow border-0 rounded-lg">
+                <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="m-0 font-weight-bold">
+                        <i class="fas fa-info-circle text-warning mr-2"></i> Chi Tiết Nhật Ký Giao Dịch
+                    </h5>
+                    <span class="badge badge-light px-3 py-2 font-weight-bold text-dark">
+                        Chứng từ: @Model.ReferenceNo
+                    </span>
+                </div>
 
-<div>
-    <h4>InventoryTransaction</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TransactionType)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TransactionType)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReferenceNo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReferenceNo)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Quantity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Quantity)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TransactionDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TransactionDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Product)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Product.ProductName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Warehouse)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Warehouse.WarehouseCode)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Location)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Location.LocationCode)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+                <div class="card-body p-4 bg-light">
+                    <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                        Thông Tin Chứng Từ
+                    </h6>
+                    <div class="row bg-white rounded p-3 shadow-sm mb-4">
+                        <div class="col-sm-6 mb-2">
+                            <span class="text-muted d-block small">Loại giao dịch:</span>
+                            <strong class="text-dark">@Model.TransactionType</strong>
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <span class="text-muted d-block small">Thời gian ghi nhận:</span>
+                            <strong class="text-dark">@Model.TransactionDate.ToString("dd/MM/yyyy HH:mm:ss")</strong>
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                        Thông Tin Vị Trí Vận Chuyển
+                    </h6>
+                    <div class="row bg-white rounded p-3 shadow-sm mb-4">
+                        <div class="col-md-4 mb-2 border-right">
+                            <span class="text-muted d-block small">Kho hàng:</span>
+                            <strong class="text-dark"><i class="fas fa-warehouse mr-1 text-secondary"></i> @Model.Warehouse?.WarehouseCode</strong>
+                        </div>
+                        <div class="col-md-4 mb-2 border-right pl-md-4">
+                            <span class="text-muted d-block small">Ô kệ chỉ định:</span>
+                            <span class="badge badge-dark p-2 mt-1">📍 @(Model.Location?.LocationCode ?? "Không chỉ định")</span>
+                        </div>
+                        <div class="col-md-4 pl-md-4">
+                            <span class="text-muted d-block small">Sản phẩm biến động:</span>
+                            <strong class="text-primary">@Model.Product?.ProductName</strong>
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                        Số Lượng Giao Dịch
+                    </h6>
+                    <div class="row bg-white rounded p-3 shadow-sm mb-4">
+                        <div class="col-12">
+                            <span class="text-muted d-block small mb-2">Lượng tồn thay đổi:</span>
+                            <span class="badge @(Model.Quantity >= 0 ? "badge-success" : "badge-danger") px-4 py-2 font-weight-bold" style="font-size: 1.1rem;">
+                                @(Model.Quantity >= 0 ? "➕ " : "➖ ") @Math.Abs(Model.Quantity).ToString("N0") sản phẩm
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-white border-top-0 px-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2 rounded">
+                            <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-dark px-4 py-2 font-weight-bold shadow-sm rounded">
+                            <i class="fas fa-edit mr-1 text-warning"></i> Chỉnh sửa bản ghi
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

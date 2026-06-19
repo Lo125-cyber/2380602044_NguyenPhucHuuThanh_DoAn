@@ -1,48 +1,89 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.TransferOrder
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết phiếu điều chuyển kho";
 }
 
-<h1>Details</h1>
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">📄 Lệnh Điều Chuyển Kho: @Model.TransferNo</h4>
+            <span class="badge badge-success p-2" style="font-size: 0.9rem;">Trạng thái: @Model.Status</span>
+        </div>
+        <div class="card-body">
 
-<div>
-    <h4>TransferOrder</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TransferNo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TransferNo)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CreatedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CreatedDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SourceWarehouse)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SourceWarehouse.WarehouseCode)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DestinationWarehouse)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DestinationWarehouse.WarehouseCode)
-        </dd>
-    </dl>
+            <div class="row bg-light p-3 rounded mb-4 mx-0 border">
+                <div class="col-md-3 border-right">
+                    <p class="mb-1 text-muted">Mã chứng từ:</p>
+                    <h5 class="text-info font-weight-bold">@Model.TransferNo</h5>
+                </div>
+                <div class="col-md-3 border-right">
+                    <p class="mb-1 text-muted">Từ kho (Nguồn):</p>
+                    <h5 class="text-danger font-weight-bold">📤 @Model.SourceWarehouse?.WarehouseName</h5>
+                </div>
+                <div class="col-md-3 border-right">
+                    <p class="mb-1 text-muted">Đến kho (Đích):</p>
+                    <h5 class="text-success font-weight-bold">📥 @Model.DestinationWarehouse?.WarehouseName</h5>
+                </div>
+                <div class="col-md-3">
+                    <p class="mb-1 text-muted">Thời gian hoàn tất:</p>
+                    <h5>📅 @Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</h5>
+                </div>
+            </div>
+
+            <h5 class="text-secondary mb-3">📋 Danh sách hàng hóa dịch chuyển hành trình</h5>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead class="bg-info text-white">
+                        <tr>
+                            <th style="width: 5%" class="text-center">STT</th>
+                            <th style="width: 25%">Mã SKU</th>
+                            <th style="width: 50%">Tên Sản Phẩm</th>
+                            <th style="width: 20%" class="text-right">Số lượng điều chuyển</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Details == null || !Model.Details.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Không tìm thấy chi tiết sản phẩm điều chuyển.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            int stt = 1;
+                            foreach (var detail in Model.Details)
+                            {
+                                <tr>
+                                    <td class="text-center">@(stt++)</td>
+                                    <td class="font-weight-bold">@detail.Product?.SKU</td>
+                                    <td>@detail.Product?.ProductName</td>
+                                    <td class="text-right font-weight-bold text-info">@detail.Quantity.ToString("N0")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4">
+                <a asp-action="Index" class="btn btn-secondary px-4">🔙 Quay lại danh sách</a>
+                <button class="btn btn-primary px-4 ml-2" onclick="window.print()">🖨️ In Lệnh Điều Chuyển</button>
+            </div>
+        </div>
+    </div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+
+<style>
+    @@media print {
+        .btn, footer {
+            display: none !important;
+        }
+
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+</style>

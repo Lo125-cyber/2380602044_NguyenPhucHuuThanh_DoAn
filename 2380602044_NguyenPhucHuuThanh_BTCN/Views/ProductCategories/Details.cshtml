@@ -1,42 +1,54 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.ProductCategory
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết danh mục";
 }
 
-<h1>Details</h1>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow border-0 rounded-3">
+                <div class="card-header bg-info text-white py-3">
+                    <h4 class="card-title mb-0 fw-bold">Chi Tiết Bản Ghi Danh Mục</h4>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <div class="row border-bottom py-3 align-items-center">
+                        <div class="col-sm-4 text-muted fw-semibold">Mã danh mục:</div>
+                        <div class="col-sm-8 text-dark fw-bold fs-5"><code>@Html.DisplayFor(model => model.CategoryCode)</code></div>
+                    </div>
 
-<div>
-    <h4>ProductCategory</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CategoryCode)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CategoryCode)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CategoryName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CategoryName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Description)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Description)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsDeleted)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsDeleted)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+                    <div class="row border-bottom py-3 align-items-center">
+                        <div class="col-sm-4 text-muted fw-semibold">Tên danh mục hàng:</div>
+                        <div class="col-sm-8 text-dark fw-bold fs-5">@Html.DisplayFor(model => model.CategoryName)</div>
+                    </div>
+
+                    <div class="row border-bottom py-3">
+                        <div class="col-sm-4 text-muted fw-semibold">Mô tả tóm tắt:</div>
+                        <div class="col-sm-8 text-secondary" style="white-space: pre-line;">
+                            @(string.IsNullOrEmpty(Model.Description) ? "Không có dữ liệu mô tả cho phân nhóm này." : Model.Description)
+                        </div>
+                    </div>
+
+                    <div class="row border-bottom py-3 align-items-center">
+                        <div class="col-sm-4 text-muted fw-semibold">Tình trạng hệ thống:</div>
+                        <div class="col-sm-8">
+                            @if (Model.IsDeleted)
+                            {
+                                <span class="badge bg-danger-subtle text-danger px-3 py-2">Đã ẩn (Xóa mềm)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success-subtle text-success px-3 py-2">Đang hoạt động</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4 pt-2">
+                        <a asp-action="Index" class="btn btn-light px-4 py-2 rounded">Quay về danh sách</a>
+                        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning px-4 py-2 fw-semibold text-dark rounded">Chỉnh sửa</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

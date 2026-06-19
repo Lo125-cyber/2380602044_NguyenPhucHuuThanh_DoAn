@@ -1,14 +1,14 @@
-using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
+﻿using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-
+using _2380602044_NguyenPhucHuuThanh_BTCN.Repositories;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. C?u h?nh h? th?ng Authentication (Cookie l�m g?c + Google l�m c?ng ph?)
+// 1. C?u h?nh h? th?ng Authentication (Cookie làm g?c + Google làm c?ng ph?)
 builder.Services.AddAuthentication()
 .AddGoogle(options =>
 {
@@ -24,9 +24,29 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
+builder.Services.AddScoped<OtpService>();
+builder.Services.AddSession(options => {
+    options.IdleTimeout = TimeSpan.FromMinutes(1);
+});
+
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    // Cấu hình quy tắc mật khẩu
+    options.Password.RequiredLength = 6;
+    options.Password.RequireNonAlphanumeric = true; // Ký tự đặc biệt
+    options.Password.RequireUppercase = true;       // Chữ hoa
+    options.Password.RequireLowercase = true;
+    options.Password.RequireDigit = true;
+    options.Password.RequiredUniqueChars = 1;
+
+    // Cấu hình khóa tài khoản nếu nhập sai nhiều lần (tùy chọn)
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
+
+builder.Services.AddScoped<CloudinaryService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -35,7 +55,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddControllersWithViews();
-
+builder.Services.AddTransient<_2380602044_NguyenPhucHuuThanh_BTCN.Repositories.IEmailSender, _2380602044_NguyenPhucHuuThanh_BTCN.Repositories.EmailSender>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -48,6 +68,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();

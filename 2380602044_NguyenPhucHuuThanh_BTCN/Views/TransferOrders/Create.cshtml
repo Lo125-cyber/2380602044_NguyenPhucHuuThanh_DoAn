@@ -1,51 +1,135 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.TransferOrder
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Tạo phiếu điều chuyển kho";
 }
 
-<h1>Create</h1>
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">🔄 Tạo Phiếu Điều Chuyển Kho</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" id="transferForm">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-<h4>TransferOrder</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="TransferNo" class="control-label"></label>
-                <input asp-for="TransferNo" class="form-control" />
-                <span asp-validation-for="TransferNo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SourceWarehouseId" class="control-label"></label>
-                <select asp-for="SourceWarehouseId" class ="form-control" asp-items="ViewBag.SourceWarehouseId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="DestinationWarehouseId" class="control-label"></label>
-                <select asp-for="DestinationWarehouseId" class ="form-control" asp-items="ViewBag.DestinationWarehouseId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="CreatedDate" class="control-label"></label>
-                <input asp-for="CreatedDate" class="form-control" />
-                <span asp-validation-for="CreatedDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <input asp-for="Status" class="form-control" />
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="TransferNo" class="form-label font-weight-bold">Mã Phiếu Điều Chuyển</label>
+                        <input asp-for="TransferNo" class="form-control" value="@ViewBag.SuggestedTransferNo" placeholder="Nhập mã phiếu..." required />
+                        <span asp-validation-for="TransferNo" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="SourceWarehouseId" class="form-label font-weight-bold">Kho Xuất (Nguồn)</label>
+                        <select asp-for="SourceWarehouseId" class="form-control custom-select" asp-items="ViewBag.WarehouseId" required>
+                            <option value="">-- Chọn kho đi --</option>
+                        </select>
+                        <span asp-validation-for="SourceWarehouseId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="DestinationWarehouseId" class="form-label font-weight-bold">Kho Nhập (Đích)</label>
+                        <select asp-for="DestinationWarehouseId" class="form-control custom-select" asp-items="ViewBag.WarehouseId" required>
+                            <option value="">-- Chọn kho đến --</option>
+                        </select>
+                        <span asp-validation-for="DestinationWarehouseId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-secondary mb-0">📋 Danh mục hàng hóa điều chuyển</h5>
+                    <button type="button" class="btn btn-success btn-sm" id="btnAddItem">
+                        ➕ Thêm Sản Phẩm
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="detailsTable">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th style="width: 70%;">Sản phẩm</th>
+                                <th style="width: 25%;">Số lượng</th>
+                                <th style="width: 5%;" class="text-center">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailsContainer">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-group mt-4 mb-0">
+                    <button type="submit" class="btn btn-info text-white px-4">💾 Hoàn Tất Điều Chuyển</button>
+                    <a asp-action="Index" class="btn btn-secondary px-4 ml-2">Quay lại danh sách</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const rawProducts = @Json.Serialize(ViewBag.Products);
+        let itemIndex = 0;
+
+        function addNewRow() {
+            let productOptions = '<option value="">-- Chọn sản phẩm --</option>';
+            rawProducts.forEach(p => {
+                productOptions += `<option value="${p.id}">${p.productName} (${p.sku})</option>`;
+            });
+
+            // Gắn chuẩn khớp 100% với thuộc tính gốc ProductId và Quantity của bạn
+            const newRow = `
+                <tr id="row-${itemIndex}">
+                    <td>
+                        <select name="Details[${itemIndex}].ProductId" class="form-control form-control-sm" required>
+                            ${productOptions}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="Details[${itemIndex}].Quantity" class="form-control form-control-sm text-right" min="1" value="1" required />
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(${itemIndex})">🗑️</button>
+                    </td>
+                </tr>
+            `;
+
+            document.getElementById('detailsContainer').insertAdjacentHTML('beforeend', newRow);
+            itemIndex++;
+        }
+
+        function removeRow(index) {
+            document.getElementById(`row-${index}`).remove();
+            reIndexRows();
+        }
+
+        function reIndexRows() {
+            const rows = document.querySelectorAll('#detailsContainer tr');
+            itemIndex = 0;
+            rows.forEach((row) => {
+                row.id = `row-${itemIndex}`;
+
+                const select = row.querySelector('select');
+                select.setAttribute('name', `Details[${itemIndex}].ProductId`);
+
+                const input = row.querySelector('input[type="number"]');
+                input.setAttribute('name', `Details[${itemIndex}].Quantity`);
+
+                const btn = row.querySelector('button');
+                btn.setAttribute('onclick', `removeRow(${itemIndex})`);
+
+                itemIndex++;
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            addNewRow(); // Thêm một dòng trống mặc định khi tải trang
+            document.getElementById('btnAddItem').addEventListener('click', addNewRow);
+        });
+    </script>
 }

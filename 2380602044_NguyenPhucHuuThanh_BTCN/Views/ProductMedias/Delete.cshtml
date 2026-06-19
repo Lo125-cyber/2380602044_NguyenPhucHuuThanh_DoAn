@@ -1,39 +1,60 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.ProductMedia
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Xóa Đa Phương Tiện";
+    var allMedia = ViewBag.AllMedia as List<_2380602044_NguyenPhucHuuThanh_BTCN.Models.ProductMedia>;
 }
 
-<h1>Delete</h1>
+<div class="container mt-4">
+    <div class="card border-danger shadow-sm" style="max-width: 700px; margin: 0 auto;">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">⚠️ Xác Nhận Xóa Toàn Bộ Đa Phương Tiện</h4>
+        </div>
+        <div class="card-body">
+            <h5 class="text-danger fw-bold mb-3">Bạn có chắc chắn muốn xóa toàn bộ album của sản phẩm này không?</h5>
+            <p class="text-muted">Hành động này không thể hoàn tác. Toàn bộ hình ảnh và video liên quan sẽ bị xóa khỏi hệ thống.</p>
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>ProductMedia</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Product)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Product.ProductName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FilePath)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FilePath)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MediaType)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MediaType)
-        </dd>
-    </dl>
-    
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="Id" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
-    </form>
+            <hr />
+
+            <dl class="row">
+                <dt class="col-sm-4 fw-bold">Tên sản phẩm áp dụng:</dt>
+                <dd class="col-sm-8 text-primary fw-bold">@Model.Product?.ProductName</dd>
+
+                <dt class="col-sm-4 fw-bold">Mã sản phẩm (ID):</dt>
+                <dd class="col-sm-8">@Model.ProductId</dd>
+            </dl>
+
+            <div class="p-3 bg-light rounded border border-warning">
+                <label class="control-label fw-bold d-block mb-2 text-danger">🚨 Danh sách tệp sẽ bị xóa vĩnh viễn (@(allMedia?.Count ?? 0) tệp):</label>
+                <div class="d-flex flex-wrap gap-3">
+                    @if (allMedia != null && allMedia.Any())
+                    {
+                        foreach (var item in allMedia)
+                        {
+                            <div class="text-center position-relative border p-1 bg-white rounded shadow-sm">
+                                @if (item.MediaType == "Video")
+                                {
+                                    <video src="@item.FilePath" style="width: 100px; height: 100px; object-fit: cover;" class="rounded" muted></video>
+                                    <span class="badge bg-danger d-block mt-1" style="font-size: 10px;">Video</span>
+                                }
+                                else
+                                {
+                                    <img src="@item.FilePath" style="width: 100px; height: 100px; object-fit: cover;" class="rounded" alt="Hình ảnh xóa" />
+                                    <span class="badge bg-primary d-block mt-1" style="font-size: 10px;">Hình Ảnh</span>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger px-4 fw-bold">🗑️ Vẫn xóa tất cả</button>
+                </form>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Hủy bỏ</a>
+            </div>
+        </div>
+    </div>
 </div>

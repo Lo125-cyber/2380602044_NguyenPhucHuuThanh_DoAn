@@ -1,43 +1,31 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.Location
-
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Thêm mới Vị trí";
 }
 
-<h1>Create</h1>
-
-<h4>Location</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="LocationCode" class="control-label"></label>
-                <input asp-for="LocationCode" class="form-control" />
-                <span asp-validation-for="LocationCode" class="text-danger"></span>
+<div class="container mt-4">
+    <h3>Thêm mới Vị trí</h3>
+    <hr />
+    <form asp-action="Create">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label class="control-label fw-bold">Mã vị trí</label>
+                    <input asp-for="LocationCode" class="form-control" />
+                    <span asp-validation-for="LocationCode" class="text-danger"></span>
+                </div>
+                <div class="form-group mb-3">
+                    <label class="control-label fw-bold">Tên vị trí</label>
+                    <input asp-for="LocationName" class="form-control" />
+                    <span asp-validation-for="LocationName" class="text-danger"></span>
+                </div>
+                <div class="form-group mb-3">
+                    <label class="control-label fw-bold">Thuộc kho hàng</label>
+                    <select asp-for="WarehouseId" class="form-control" asp-items="ViewBag.WarehouseId"></select>
+                </div>
+                <button type="submit" class="btn btn-primary">Lưu lại</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
             </div>
-            <div class="form-group">
-                <label asp-for="LocationName" class="control-label"></label>
-                <input asp-for="LocationName" class="form-control" />
-                <span asp-validation-for="LocationName" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="WarehouseId" class="control-label"></label>
-                <select asp-for="WarehouseId" class ="form-control" asp-items="ViewBag.WarehouseId"></select>
-            </div>
-            
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
+        </div>
+    </form>
 </div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}

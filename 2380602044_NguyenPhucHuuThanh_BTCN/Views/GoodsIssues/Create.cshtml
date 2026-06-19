@@ -1,46 +1,174 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.GoodsIssue
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Tạo phiếu xuất kho";
 }
 
-<h1>Create</h1>
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">📦 Tạo Phiếu Xuất Kho Mới</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" id="issueForm">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-<h4>GoodsIssue</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="IssueNo" class="control-label"></label>
-                <input asp-for="IssueNo" class="form-control" />
-                <span asp-validation-for="IssueNo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="IssueDate" class="control-label"></label>
-                <input asp-for="IssueDate" class="form-control" />
-                <span asp-validation-for="IssueDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="WarehouseId" class="control-label"></label>
-                <select asp-for="WarehouseId" class ="form-control" asp-items="ViewBag.WarehouseId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="CreatedByUserId" class="control-label"></label>
-                <select asp-for="CreatedByUserId" class ="form-control" asp-items="ViewBag.CreatedByUserId"></select>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="IssueNo" class="form-label font-weight-bold">Mã Phiếu Xuất</label>
+                        <input asp-for="IssueNo" class="form-control" value="@ViewBag.SuggestedIssueNo" placeholder="Nhập mã phiếu xuất..." />
+                        <span asp-validation-for="IssueNo" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="WarehouseId" class="form-label font-weight-bold">Kho Xuất Hàng</label>
+                        <select asp-for="WarehouseId" class="form-control custom-select" asp-items="ViewBag.WarehouseId" required>
+                            <option value="">-- Chọn kho hàng xuất --</option>
+                        </select>
+                        <span asp-validation-for="WarehouseId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex align-items-end">
+                        <small class="text-muted mb-2">📅 Ngày xuất: <i>Tự động ghi nhận theo thời gian thực tế.</i></small>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-secondary mb-0">📋 Chi tiết danh mục hàng xuất</h5>
+                    <button type="button" class="btn btn-success btn-sm" id="btnAddItem">
+                        ➕ Thêm Sản Phẩm
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="detailsTable">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th style="width: 45%;">Sản phẩm</th>
+                                <th style="width: 35%;">Vị trí ô/kệ lấy hàng (Location)</th>
+                                <th style="width: 15%;">Số lượng</th>
+                                <th style="width: 5%;" class="text-center">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailsContainer">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-group mt-4 mb-0">
+                    <button type="submit" class="btn btn-danger px-4">💾 Hoàn Tất Xuất Kho</button>
+                    <a asp-action="Index" class="btn btn-secondary px-4 ml-2">Quay lại danh sách</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Nạp danh mục động từ hệ thống đã được Controller chuyển qua JSON
+        const rawProducts = @Json.Serialize(ViewBag.Products);
+        const rawLocations = @Json.Serialize(ViewBag.Locations);
+
+        let itemIndex = 0;
+
+        function addNewRow() {
+            // Khởi tạo HTML danh sách sản phẩm
+            let productOptions = '<option value="">-- Chọn sản phẩm --</option>';
+            rawProducts.forEach(p => {
+                productOptions += `<option value="${p.id}">${p.productName} (${p.sku})</option>`;
+            });
+
+            // Khởi tạo HTML danh sách vị trí kệ
+            let locationOptions = '<option value="">-- Chọn vị trí --</option>';
+            rawLocations.forEach(l => {
+                locationOptions += `<option value="${l.id}">${l.locationName} (${l.locationCode})</option>`;
+            });
+
+            // Sinh cấu trúc dòng mới đồng bộ với Model GoodsIssueDetail (bao gồm cả Snapshot ẩn)
+            const newRow = `
+                <tr id="row-${itemIndex}">
+                    <td>
+                        <select name="Details[${itemIndex}].ProductId" class="form-control form-control-sm product-select" onchange="updateSnapshot(this, ${itemIndex})" required>
+                            ${productOptions}
+                        </select>
+                        <input type="hidden" name="Details[${itemIndex}].ProductNameSnapshot" id="snapshot-name-${itemIndex}" value="" />
+                        <input type="hidden" name="Details[${itemIndex}].UnitSnapshot" id="snapshot-unit-${itemIndex}" value="" />
+                    </td>
+                    <td>
+                        <select name="Details[${itemIndex}].LocationId" class="form-control form-control-sm" required>
+                            ${locationOptions}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="Details[${itemIndex}].Quantity" class="form-control form-control-sm text-right" min="1" value="1" required />
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(${itemIndex})">🗑️</button>
+                    </td>
+                </tr>
+            `;
+
+            document.getElementById('detailsContainer').insertAdjacentHTML('beforeend', newRow);
+            itemIndex++;
+        }
+
+        function removeRow(index) {
+            document.getElementById(`row-${index}`).remove();
+            reIndexRows();
+        }
+
+        // Tự động cập nhật các dữ liệu Snapshot khi người dùng chọn sản phẩm
+        function updateSnapshot(selectElement, index) {
+            const productId = parseInt(selectElement.value);
+            const product = rawProducts.find(p => p.id === productId);
+
+            if (product) {
+                document.getElementById(`snapshot-name-${index}`).value = product.productName;
+                document.getElementById(`snapshot-unit-${index}`).value = product.unit || "";
+            } else {
+                document.getElementById(`snapshot-name-${index}`).value = "";
+                document.getElementById(`snapshot-unit-${index}`).value = "";
+            }
+        }
+
+        // Sắp xếp lại thứ tự index liên tục đảm bảo tính toàn vẹn cho ASP.NET Model Binder
+        function reIndexRows() {
+            const rows = document.querySelectorAll('#detailsContainer tr');
+            itemIndex = 0;
+            rows.forEach((row) => {
+                row.id = `row-${itemIndex}`;
+
+                const selects = row.querySelectorAll('select');
+                selects[0].setAttribute('name', `Details[${itemIndex}].ProductId`);
+                selects[0].setAttribute('onchange', `updateSnapshot(this, ${itemIndex})`);
+                selects[1].setAttribute('name', `Details[${itemIndex}].LocationId`);
+
+                // Định dạng lại index cho các thẻ input ẩn Snapshot
+                const hiddenInputs = row.querySelectorAll('input[type="hidden"]');
+                hiddenInputs[0].setAttribute('name', `Details[${itemIndex}].ProductNameSnapshot`);
+                hiddenInputs[0].id = `snapshot-name-${itemIndex}`;
+                hiddenInputs[1].setAttribute('name', `Details[${itemIndex}].UnitSnapshot`);
+                hiddenInputs[1].id = `snapshot-unit-${itemIndex}`;
+
+                const qtyInput = row.querySelector('input[type="number"]');
+                qtyInput.setAttribute('name', `Details[${itemIndex}].Quantity`);
+
+                const btn = row.querySelector('button');
+                btn.setAttribute('onclick', `removeRow(${itemIndex})`);
+
+                itemIndex++;
+            });
+        }
+
+        // Trình kích hoạt khi giao diện tải hoàn tất
+        document.addEventListener("DOMContentLoaded", function() {
+            addNewRow();
+            document.getElementById('btnAddItem').addEventListener('click', addNewRow);
+        });
+    </script>
 }

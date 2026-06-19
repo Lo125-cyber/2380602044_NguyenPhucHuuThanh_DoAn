@@ -24,10 +24,9 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         // GET: StockCounts
         public async Task<IActionResult> Index()
         {
-            var applicationDbContext =
-                _context.StockCounts
-                    .Include(s => s.Warehouse)
-                    .Where(s => !s.Warehouse.IsDeleted);
+            var applicationDbContext = _context.StockCounts
+                .Include(s => s.Warehouse)
+                .Where(s => !s.Warehouse.IsDeleted);
 
             return View(await applicationDbContext.ToListAsync());
         }
@@ -40,9 +39,15 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 return NotFound();
             }
 
+            // ✅ SỬA LỖI: Sử dụng s.Details chính xác theo cấu trúc Entity của Model
             var stockCount = await _context.StockCounts
                 .Include(s => s.Warehouse)
+                .Include(s => s.Details)
+                    .ThenInclude(d => d.Product)
+                .Include(s => s.Details)
+                    .ThenInclude(d => d.Location)
                 .FirstOrDefaultAsync(m => m.Id == id);
+
             if (stockCount == null)
             {
                 return NotFound();
@@ -54,36 +59,53 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         // GET: StockCounts/Create
         public IActionResult Create()
         {
-            ViewData["WarehouseId"] =
-                new SelectList(
-                    _context.Warehouses
-                        .Where(w => !w.IsDeleted),
-                    "Id",
-                    "WarehouseName");
+            ViewData["WarehouseId"] = new SelectList(_context.Warehouses.Where(w => !w.IsDeleted), "Id", "WarehouseName");
+
+            ViewBag.ProductId = _context.Products
+                .Where(p => !p.IsDeleted)
+                .Select(p => new { value = p.Id, text = p.ProductName })
+                .ToList();
+
+            ViewBag.LocationId = _context.Locations
+                .Where(l => !l.IsDeleted)
+                .Select(l => new { value = l.Id, text = l.LocationCode })
+                .ToList();
 
             return View();
         }
 
         // POST: StockCounts/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,CountNo,WarehouseId,CountDate")] StockCount stockCount)
+        public async Task<IActionResult> Create(StockCount stockCount)
         {
+            if (stockCount.Details == null || !stockCount.Details.Any())
+            {
+                ModelState.AddModelError("", "Vui lòng thêm ít nhất một sản phẩm để tiến hành kiểm kê!");
+            }
+
             if (ModelState.IsValid)
             {
-                _context.Add(stockCount);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                using var transaction = await _context.Database.BeginTransactionAsync();
+                try
+                {
+                    _context.StockCounts.Add(stockCount);
+                    await _context.SaveChangesAsync();
+
+                    await transaction.CommitAsync();
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception ex)
+                {
+                    await transaction.RollbackAsync();
+                    ModelState.AddModelError("", "Có lỗi xảy ra khi lưu dữ liệu: " + ex.Message);
+                }
             }
-            ViewData["WarehouseId"] =
-                new SelectList(
-                    _context.Warehouses
-                        .Where(w => !w.IsDeleted),
-                    "Id",
-                    "WarehouseName",
-                    stockCount.WarehouseId);
+
+            ViewData["WarehouseId"] = new SelectList(_context.Warehouses.Where(w => !w.IsDeleted), "Id", "WarehouseName", stockCount.WarehouseId);
+            ViewBag.ProductId = _context.Products.Where(p => !p.IsDeleted).Select(p => new { value = p.Id, text = p.ProductName }).ToList();
+            ViewBag.LocationId = _context.Locations.Where(l => !l.IsDeleted).Select(l => new { value = l.Id, text = l.LocationCode }).ToList();
+
             return View(stockCount);
         }
 
@@ -100,19 +122,11 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             {
                 return NotFound();
             }
-            ViewData["WarehouseId"] =
-                new SelectList(
-                    _context.Warehouses
-                        .Where(w => !w.IsDeleted),
-                    "Id",
-                    "WarehouseName",
-                    stockCount.WarehouseId);
+            ViewData["WarehouseId"] = new SelectList(_context.Warehouses.Where(w => !w.IsDeleted), "Id", "WarehouseName", stockCount.WarehouseId);
             return View(stockCount);
         }
 
         // POST: StockCounts/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,CountNo,WarehouseId,CountDate")] StockCount stockCount)
@@ -142,13 +156,7 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["WarehouseId"] =
-                new SelectList(
-                    _context.Warehouses
-                        .Where(w => !w.IsDeleted),
-                    "Id",
-                    "WarehouseName",
-                    stockCount.WarehouseId);
+            ViewData["WarehouseId"] = new SelectList(_context.Warehouses.Where(w => !w.IsDeleted), "Id", "WarehouseName", stockCount.WarehouseId);
             return View(stockCount);
         }
 
@@ -162,7 +170,10 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
 
             var stockCount = await _context.StockCounts
                 .Include(s => s.Warehouse)
+                .Include(s => s.Details)
+                    .ThenInclude(d => d.Product)
                 .FirstOrDefaultAsync(m => m.Id == id);
+
             if (stockCount == null)
             {
                 return NotFound();
@@ -176,7 +187,11 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var stockCount = await _context.StockCounts.FindAsync(id);
+            // ✅ SỬA LỖI: Đồng bộ gọi s.Details để xóa sạch các chi tiết phụ thuộc tránh lỗi khóa ngoại FK
+            var stockCount = await _context.StockCounts
+                .Include(s => s.Details)
+                .FirstOrDefaultAsync(m => m.Id == id);
+
             if (stockCount != null)
             {
                 _context.StockCounts.Remove(stockCount);

@@ -1,42 +1,163 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.StockCount
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Tạo đợt kiểm kê";
 }
 
-<h1>Create</h1>
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">🔍 Tạo Mới Đợt Kiểm Kê Kho Hàng</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" id="stockCountForm">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-<h4>StockCount</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="CountNo" class="control-label"></label>
-                <input asp-for="CountNo" class="form-control" />
-                <span asp-validation-for="CountNo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="WarehouseId" class="control-label"></label>
-                <select asp-for="WarehouseId" class ="form-control" asp-items="ViewBag.WarehouseId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="CountDate" class="control-label"></label>
-                <input asp-for="CountDate" class="form-control" />
-                <span asp-validation-for="CountDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="CountNo" class="form-label font-weight-bold">Mã Đợt Kiểm Kê</label>
+                        <input asp-for="CountNo" class="form-control" placeholder="Ví dụ: KK-20260618-01" required />
+                        <span asp-validation-for="CountNo" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="WarehouseId" class="form-label font-weight-bold">Kho Hàng Kiểm Kê</label>
+                        <select asp-for="WarehouseId" class="form-control custom-select" asp-items="ViewBag.WarehouseId" required>
+                            <option value="">-- Chọn kho cần kiểm kê --</option>
+                        </select>
+                        <span asp-validation-for="WarehouseId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="CountDate" class="form-label font-weight-bold">Ngày Giờ Thực Hiện</label>
+                        <input asp-for="CountDate" type="datetime-local" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                        <span asp-validation-for="CountDate" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-secondary mb-0">📋 Chi tiết danh sách sản phẩm kiểm đếm</h5>
+                    <button type="button" class="btn btn-success btn-sm" id="btnAddItem">
+                        ➕ Thêm Sản Phẩm Kiểm Kê
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped" id="detailsTable">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th style="width: 50%;">Sản phẩm</th>
+                                <th style="width: 20%;">Vị Trí Kệ (Nếu có)</th>
+                                <th style="width: 25%;">Số Lượng Đếm Thực Tế (Actual Qty)</th>
+                                <th style="width: 5%;" class="text-center">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailsContainer">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-group mt-4 mb-0">
+                    <button type="submit" class="btn btn-dark px-4">💾 Lưu Đợt Kiểm Kê</button>
+                    <a asp-action="Index" class="btn btn-secondary px-4 ml-2">Quay lại danh sách</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // ✅ SỬA LỖI GỐC: Ép kiểu giữ nguyên UTF-8 tránh lỗi biên dịch chuỗi tiếng Việt trên trình duyệt
+        const rawProducts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.ProductId, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        const rawLocations = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.LocationId, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        let itemIndex = 0;
+
+        function addNewRow() {
+            let productOptions = '<option value="">-- Chọn sản phẩm --</option>';
+            if (rawProducts && rawProducts.length > 0) {
+                rawProducts.forEach(p => {
+                    productOptions += `<option value="${p.value}">${p.text}</option>`;
+                });
+            }
+
+            let locationOptions = '<option value="">-- Chọn ô kệ --</option>';
+            if (rawLocations && rawLocations.length > 0) {
+                rawLocations.forEach(l => {
+                    locationOptions += `<option value="${l.value}">${l.text}</option>`;
+                });
+            }
+
+            const newRow = `
+                <tr id="row-${itemIndex}">
+                    <td>
+                        <select name="Details[${itemIndex}].ProductId" class="form-control form-control-sm" required>
+                            ${productOptions}
+                        </select>
+                    </td>
+                    <td>
+                        <select name="Details[${itemIndex}].LocationId" class="form-control form-control-sm">
+                            ${locationOptions}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="Details[${itemIndex}].ActualQty" class="form-control form-control-sm text-right" min="0" value="0" required />
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(${itemIndex})">🗑️</button>
+                    </td>
+                </tr>
+            `;
+
+            document.getElementById('detailsContainer').insertAdjacentHTML('beforeend', newRow);
+            itemIndex++;
+
+            // Làm mới bộ kiểm tra dữ liệu của Jquery để nhận diện các dòng vừa tạo động
+            if (window.$ && $.validator) {
+                $("form").removeData("validator").removeData("unobtrusiveValidation");
+                $.validator.unobtrusive.parse("form");
+            }
+        }
+
+        function removeRow(index) {
+            const row = document.getElementById(`row-${index}`);
+            if (row) {
+                row.remove();
+                reIndexRows();
+            }
+        }
+
+        function reIndexRows() {
+            const rows = document.querySelectorAll('#detailsContainer tr');
+            itemIndex = 0;
+            rows.forEach((row) => {
+                row.id = `row-${itemIndex}`;
+
+                const selects = row.querySelectorAll('select');
+                if(selects.length >= 2) {
+                    selects[0].setAttribute('name', `Details[${itemIndex}].ProductId`);
+                    selects[1].setAttribute('name', `Details[${itemIndex}].LocationId`);
+                }
+
+                const input = row.querySelector('input[type="number"]');
+                if(input) input.setAttribute('name', `Details[${itemIndex}].ActualQty`);
+
+                const btn = row.querySelector('button');
+                if(btn) btn.setAttribute('onclick', `removeRow(${itemIndex})`);
+
+                itemIndex++;
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            addNewRow();
+            document.getElementById('btnAddItem').addEventListener('click', addNewRow);
+        });
+    </script>
 }

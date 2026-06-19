@@ -37,6 +37,7 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Data
         public DbSet<StockAdjustment> StockAdjustments { get; set; }
 
         public DbSet<InventoryTransaction> InventoryTransactions { get; set; }
+        public DbSet<OtpCode> OtpCodes { get; set; }
 
         //Cấu hình TransferOrder
         protected override void OnModelCreating(ModelBuilder builder)

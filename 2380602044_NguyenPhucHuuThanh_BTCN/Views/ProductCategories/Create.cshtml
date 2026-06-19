@@ -1,44 +1,51 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.ProductCategory
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Tạo danh mục sản phẩm";
 }
 
-<h1>Create</h1>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow border-0 rounded-3">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="card-title mb-0 fw-bold">Tạo Danh Mục Sản Phẩm Mới</h4>
+                </div>
+                <div class="card-body p-4 bg-light-subtle">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-<h4>ProductCategory</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="CategoryCode" class="control-label"></label>
-                <input asp-for="CategoryCode" class="form-control" />
-                <span asp-validation-for="CategoryCode" class="text-danger"></span>
+                        <div class="mb-3">
+                            <label asp-for="CategoryCode" class="form-label fw-semibold">Mã Nhóm / Danh Mục</label>
+                            <input asp-for="CategoryCode" class="form-control form-control-lg" placeholder="Ví dụ: ĐT, GAP, HQ..." required />
+                            <span asp-validation-for="CategoryCode" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CategoryName" class="form-label fw-semibold">Tên Danh Mục</label>
+                            <input asp-for="CategoryName" class="form-control form-control-lg" placeholder="Ví dụ: Điện tử, Điện gia dụng..." required />
+                            <span asp-validation-for="CategoryName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label fw-semibold">Ghi Chú / Mô Tả</label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Nhập tóm tắt mô tả về nhóm danh mục này..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4 pt-2">
+                            <a asp-action="Index" class="btn btn-light btn-lg px-4 me-md-2">Quay lại</a>
+                            <button type="submit" class="btn btn-primary btn-lg px-4">Tạo mới</button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="CategoryName" class="control-label"></label>
-                <input asp-for="CategoryName" class="form-control" />
-                <span asp-validation-for="CategoryName" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

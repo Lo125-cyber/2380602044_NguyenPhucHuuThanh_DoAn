@@ -1,47 +1,61 @@
 ﻿@model IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Models.StockCount>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Danh sách kiểm kê kho";
 }
 
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.CountNo)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.CountDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Warehouse)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.CountNo)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.CountDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Warehouse.WarehouseCode)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <!-- Header thiết kế chuyên nghiệp, đồng bộ hệ thống -->
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0 font-weight-bold">📋 Danh Sách Đợt Kiểm Kê Kho</h4>
+            <a asp-action="Create" class="btn btn-success btn-sm font-weight-bold text-white">
+                🔍 Tạo Đợt Kiểm Kê Mới
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered table-striped">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th style="width: 20%">Mã Đợt Kiểm Kê</th>
+                            <th style="width: 30%">🏢 Kho Kiểm Kê</th>
+                            <th style="width: 30%">📅 Ngày Thực Hiện</th>
+                            <th style="width: 20%" class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Chưa có lịch sử đợt kiểm kê kho nào.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="font-weight-bold text-info">@item.CountNo</td>
+                                    <td>
+                                        <span class="badge badge-secondary p-2" style="font-size: 0.9rem;">
+                                            🏢 @item.Warehouse?.WarehouseCode
+                                        </span>
+                                    </td>
+                                    <td class="text-dark">
+                                        @item.CountDate.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">
+                                            👁️ Xem Chi Tiết Đợt Kiểm
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

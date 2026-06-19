@@ -1,60 +1,138 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.StockAdjustment
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Tạo Mới Đợt Điều Chỉnh Kho";
 }
 
-<h1>Create</h1>
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-transparent p-0 m-0">
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none text-muted">Nghiệp vụ Kho</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none text-muted">Điều chỉnh tồn kho</a></li>
+            <li class="breadcrumb-item active text-dark font-weight-bold" aria-current="page">Tạo mới</li>
+        </ol>
+    </nav>
 
-<h4>StockAdjustment</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="AdjustmentNo" class="control-label"></label>
-                <input asp-for="AdjustmentNo" class="form-control" />
-                <span asp-validation-for="AdjustmentNo" class="text-danger"></span>
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-lg-10">
+            <div class="card shadow border-0 rounded-lg">
+                <div class="card-header bg-dark text-white py-3 d-flex align-items-center">
+                    <h5 class="m-0 font-weight-bold">
+                        <i class="fas fa-sliders-h text-warning mr-2"></i> Tạo Mới Phiếu Điều Chỉnh Tồn Kho
+                    </h5>
+                </div>
+
+                <div class="card-body p-4 bg-light">
+                    <form asp-action="Create" id="adjustmentForm">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger px-3 py-2 d-none"></div>
+
+                        <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.8rem; letter-spacing: 1px;">
+                            <i class="fas fa-info-circle mr-1"></i> Thông tin phiếu điều chỉnh
+                        </h6>
+                        <div class="row mb-4">
+                            <div class="col-md-6 form-group mb-3">
+                                <label asp-for="AdjustmentNo" class="font-weight-bold text-dark small mb-1">Mã Số Điều Chỉnh</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-white border-right-0"><i class="fas fa-hashtag text-muted"></i></span>
+                                    </div>
+                                    <input asp-for="AdjustmentNo" class="form-control border-left-0 font-weight-bold bg-white" placeholder="Hệ thống tự động sinh..." readonly value="@(Model?.AdjustmentNo ?? "ADJ-" + DateTime.Now.ToString("yyyyMMddHHmmss"))" />
+                                </div>
+                                <span asp-validation-for="AdjustmentNo" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+                                <label asp-for="CreatedDate" class="font-weight-bold text-dark small mb-1">Ngày Giờ Thực Hiện</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-white border-right-0"><i class="calendar-alt text-muted">📅</i></span>
+                                    </div>
+                                    <input asp-for="CreatedDate" class="form-control border-left-0" type="datetime-local" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                                </div>
+                                <span asp-validation-for="CreatedDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.8rem; letter-spacing: 1px;">
+                            <i class="fas fa-boxes mr-1"></i> Đối tượng & Vị trí điều chỉnh
+                        </h6>
+                        <div class="row mb-4">
+                            <div class="col-md-4 form-group mb-3">
+                                <label asp-for="WarehouseId" class="font-weight-bold text-dark small mb-1">Kho Hàng Điều Chỉnh</label>
+                                <select asp-for="WarehouseId" class="form-control custom-select" asp-items="ViewBag.WarehouseId">
+                                    <option value="">-- Chọn kho hàng --</option>
+                                </select>
+                                <span asp-validation-for="WarehouseId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4 form-group mb-3">
+                                <label asp-for="LocationId" class="font-weight-bold text-dark small mb-1">Vị Trí Ô Kệ</label>
+                                <select asp-for="LocationId" class="form-control custom-select" asp-items="ViewBag.LocationId">
+                                    <option value="">-- Chọn ô kệ --</option>
+                                </select>
+                                <span asp-validation-for="LocationId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4 form-group mb-3">
+                                <label asp-for="ProductId" class="font-weight-bold text-dark small mb-1">Sản Phẩm</label>
+                                <select asp-for="ProductId" class="form-control custom-select" asp-items="ViewBag.ProductId">
+                                    <option value="">-- Chọn sản phẩm --</option>
+                                </select>
+                                <span asp-validation-for="ProductId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.8rem; letter-spacing: 1px;">
+                            <i class="fas fa-edit mr-1"></i> Số lượng & Lý do biến động
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-4 form-group mb-3">
+                                <label asp-for="AdjustQty" class="font-weight-bold text-dark small mb-1">Số Lượng Điều Chỉnh</label>
+                                <div class="input-group">
+                                    <input asp-for="AdjustQty" class="form-control font-weight-bold text-center text-primary" type="number" step="1" value="0" style="font-size: 1.1rem;" />
+                                </div>
+                                <small class="text-muted font-italic d-block mt-1">(* Điền số âm nếu giảm, số dương nếu tăng tồn)</small>
+                                <span asp-validation-for="AdjustQty" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-8 form-group mb-3">
+                                <label asp-for="Reason" class="font-weight-bold text-dark small mb-1">Lý Do Điều Chỉnh Tồn Kho</label>
+                                <textarea asp-for="Reason" class="form-control" rows="2" placeholder="Ví dụ: Hàng lỗi do vận chuyển, Khớp số liệu sau kiểm kê ngày..."></textarea>
+                                <span asp-validation-for="Reason" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="card-footer bg-white border-top-0 px-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2 rounded">
+                                <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+                            </a>
+                            <button type="submit" class="btn btn-success px-5 py-2 font-weight-bold shadow-sm rounded">
+                                <i class="fas fa-save mr-1"></i> Lưu Đợt Điều Chỉnh
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="ProductId" class="control-label"></label>
-                <select asp-for="ProductId" class ="form-control" asp-items="ViewBag.ProductId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="WarehouseId" class="control-label"></label>
-                <select asp-for="WarehouseId" class ="form-control" asp-items="ViewBag.WarehouseId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="LocationId" class="control-label"></label>
-                <select asp-for="LocationId" class ="form-control" asp-items="ViewBag.LocationId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="AdjustQty" class="control-label"></label>
-                <input asp-for="AdjustQty" class="form-control" />
-                <span asp-validation-for="AdjustQty" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Reason" class="control-label"></label>
-                <input asp-for="Reason" class="form-control" />
-                <span asp-validation-for="Reason" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CreatedDate" class="control-label"></label>
-                <input asp-for="CreatedDate" class="form-control" />
-                <span asp-validation-for="CreatedDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Hiển thị lại lỗi Validation Summary nếu có lỗi ModelOnly từ Server-side
+        $(document).ready(function () {
+            var validationSummary = $(".validation-summary-errors");
+            if (validationSummary.length > 0) {
+                $(".alert-danger").removeClass("d-none").html(validationSummary.html());
+            }
+        });
+    </script>
 }

@@ -1,13 +1,13 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.Warehouse
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết kho hàng";
 }
 
-<h1>Details</h1>
+<h1>Chi tiết kho hàng</h1>
 
 <div>
-    <h4>Warehouse</h4>
+    <h4>Kho hàng</h4>
     <hr />
     <dl class="row">
         <dt class = "col-sm-2">
@@ -37,6 +37,6 @@
     </dl>
 </div>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Chỉnh sửa</a> |
+    <a asp-action="Index">Quay về danh sách</a>
 </div>

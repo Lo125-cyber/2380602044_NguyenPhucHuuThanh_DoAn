@@ -1,39 +1,77 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.ProductMedia
 
 @{
-    ViewData["Title"] = "Thêm mới đa phương tiện";
+    ViewData["Title"] = "Create";
 }
 
 <div class="container mt-4">
-    <div class="card shadow-sm" style="max-width: 600px; margin: 0 auto;">
+    <div class="card shadow-sm" style="max-width: 650px; margin: 0 auto;">
         <div class="card-header bg-primary text-white">
-            <h4 class="mb-0">🖼️ Tải Lên Nhiều Ảnh & Video Sản Phẩm</h4>
+            <h4 class="mb-0">🖼️ Đăng Tải Album Ảnh & Video Sản Phẩm</h4>
         </div>
         <div class="card-body">
-
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
             <form asp-action="Create" method="post" enctype="multipart/form-data">
 
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none" id="serverSummary"></div>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger">
+                        <div asp-validation-summary="ModelOnly"></div>
+                    </div>
+                }
+
                 <div class="form-group mb-3">
-                    <label asp-for="ProductId" class="control-label fw-bold mb-1">Sản phẩm áp dụng</label>
+                    <label asp-for="ProductId" class="control-label fw-bold mb-1">Chọn sản phẩm áp dụng <span class="text-danger">*</span></label>
                     <select asp-for="ProductId" class="form-control" asp-items="ViewBag.ProductId">
                         <option value="">-- Chọn sản phẩm --</option>
                     </select>
                     <span asp-validation-for="ProductId" class="text-danger"></span>
                 </div>
 
+                <div class="form-group mb-3">
+                    <label class="control-label fw-bold mb-1">Hình ảnh sản phẩm (Chọn từ 1 đến 5 ảnh) <span class="text-danger">*</span></label>
+                    <input type="file" name="imageFiles" class="form-control" multiple accept="image/*" id="imageInput" required />
+                    <span class="text-danger d-block mt-1 fw-bold" id="imageValidationError"></span>
+                </div>
+
                 <div class="form-group mb-4">
-                    <label class="control-label fw-bold mb-1">Chọn các file đính kèm (Ảnh / Video)</label>
-                    <input type="file" name="mediaFiles" class="form-control" multiple accept="image/*,video/*" required />
-                    <small class="text-muted d-block mt-1">Bạn có thể giữ phím Ctrl để click chọn nhiều file ảnh (.jpg, .png) hoặc video (.mp4) cùng lúc.</small>
+                    <label class="control-label fw-bold mb-1">Video clip sản phẩm (Tùy chọn)</label>
+                    <input type="file" name="videoFile" class="form-control" accept="video/*" id="videoInput" />
                 </div>
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-success px-4">🚀 Tải lên hệ thống</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách</a>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Bắt sự kiện thay đổi file của ô chọn Ảnh để kiểm tra số lượng dữ liệu
+        document.getElementById("imageInput").addEventListener("change", function () {
+            var files = this.files;
+            var errorSpan = document.getElementById("imageValidationError");
+
+            if (files.length > 5) {
+                errorSpan.textContent = "❌ Lỗi: Bạn đã chọn " + files.length + " ảnh. Hệ thống chỉ cho phép chọn tối đa 5 hình ảnh.";
+                this.value = ""; // Xóa sạch các file vừa chọn, bắt người dùng chọn lại cho đúng
+            } else if (files.length < 1) {
+                errorSpan.textContent = "❌ Lỗi: Bạn phải chọn ít nhất 1 hình ảnh.";
+            } else {
+                errorSpan.textContent = ""; // Hợp lệ thì xóa thông báo lỗi
+            }
+        });
+        document.querySelector('form').addEventListener('submit', function() {
+            var btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = "⏳ Đang tải lên... vui lòng đợi";
+            btn.disabled = true;
+        });
+    </script>
+}

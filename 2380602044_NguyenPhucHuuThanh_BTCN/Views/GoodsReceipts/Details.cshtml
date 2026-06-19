@@ -1,42 +1,70 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.GoodsReceipt
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết phiếu nhập";
 }
 
-<h1>Details</h1>
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">🔍 Chi Tiết Phiếu Nhập Kho: @Model.ReceiptNo</h4>
+        </div>
+        <div class="card-body">
+            <div class="row bg-light py-3 rounded mb-4 mx-1">
+                <div class="col-md-3">
+                    <strong>Mã phiếu nhập:</strong> <p class="text-primary mb-0">@Model.ReceiptNo</p>
+                </div>
+                <div class="col-md-3">
+                    <strong>Ngày lập phiếu:</strong> <p class="mb-0">@Model.ReceiptDate.ToString("dd/MM/yyyy HH:mm")</p>
+                </div>
+                <div class="col-md-3">
+                    <strong>Kho tiếp nhận:</strong> <p class="mb-0">@Model.Warehouse?.WarehouseName (@Model.Warehouse?.WarehouseCode)</p>
+                </div>
+                <div class="col-md-3">
+                    <strong>Nhân viên lập:</strong> <p class="mb-0">@Model.CreatedByUser?.FullName</p>
+                </div>
+            </div>
 
-<div>
-    <h4>GoodsReceipt</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReceiptNo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReceiptNo)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReceiptDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReceiptDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Warehouse)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Warehouse.WarehouseCode)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CreatedByUser)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CreatedByUser.Id)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+            <h5 class="text-secondary mb-3">📋 Danh sách hàng hóa thực nhập</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th style="width: 10%">STT</th>
+                            <th style="width: 25%">Mã SKU</th>
+                            <th style="width: 40%">Tên Sản Phẩm</th>
+                            <th style="width: 15%">Vị Trí Lưu Kho</th>
+                            <th style="width: 10%" class="text-right">Số Lượng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Details != null && Model.Details.Any())
+                        {
+                            int index = 1;
+                            foreach (var item in Model.Details)
+                            {
+                                <tr>
+                                    <td>@(index++)</td>
+                                    <td><span class="badge badge-secondary">@item.Product?.SKU</span></td>
+                                    <td><strong>@item.Product?.ProductName</strong></td>
+                                    <td><span class="text-success">📍 @item.Location?.LocationName</span></td>
+                                    <td class="text-right text-primary font-weight-bold">@item.Quantity</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Không có chi tiết mặt hàng nào trong phiếu nhập này.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4">
+                <a asp-action="Index" class="btn btn-secondary px-4">Quay lại danh sách</a>
+            </div>
+        </div>
+    </div>
 </div>

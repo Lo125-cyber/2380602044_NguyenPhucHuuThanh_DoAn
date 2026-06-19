@@ -2,35 +2,81 @@
 
 @{
     ViewData["Title"] = "Details";
+
+    // Lấy danh sách tổng hợp đã truyền từ Controller sang
+    var allMedia = ViewBag.AllMedia as List<_2380602044_NguyenPhucHuuThanh_BTCN.Models.ProductMedia> ?? new List<_2380602044_NguyenPhucHuuThanh_BTCN.Models.ProductMedia>();
+
+    // Phân loại tệp tin để dễ dàn trang hiển thị công bằng
+    var images = allMedia.Where(m => m.MediaType == "Image").ToList();
+    var videos = allMedia.Where(m => m.MediaType == "Video").ToList();
 }
 
-<h1>Details</h1>
+<div class="container mt-4">
+    <div class="card shadow-sm" style="max-width: 900px; margin: 0 auto;">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">ℹ️ Album Đa Phương Tiện Sản Phẩm</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <h5 class="text-secondary">Sản phẩm: <strong class="text-dark">@Model.Product.ProductName</strong></h5>
+                    <hr />
+                </div>
+            </div>
 
-<div>
-    <h4>ProductMedia</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Product)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Product.ProductName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FilePath)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FilePath)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MediaType)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MediaType)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+            <div class="mb-4">
+                <h6 class="fw-bold text-primary mb-3">📸 Hình ảnh sản phẩm hiện tại (@images.Count tệp):</h6>
+                @if (images.Any())
+                {
+                    <div class="row g-3">
+                        @foreach (var img in images)
+                        {
+                            <div class="col-6 col-sm-4 col-md-3">
+                                <div class="border rounded p-1 shadow-sm bg-white text-center">
+                                    <img src="@img.FilePath" style="width: 100%; height: 160px; object-fit: cover;" class="rounded" alt="Product Image" />
+                                    <div class="small text-muted mt-1 text-truncate px-1" title="@img.FilePath">
+                                        @System.IO.Path.GetFileName(img.FilePath)
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic ms-2">Chưa có hình ảnh nào được tải lên.</p>
+                }
+            </div>
+
+            <div class="mb-4">
+                <h6 class="fw-bold text-success mb-3">🎥 Video giới thiệu sản phẩm:</h6>
+                @if (videos.Any())
+                {
+                    <div class="row">
+                        @foreach (var vid in videos)
+                        {
+                            <div class="col-md-7">
+                                <div class="border rounded p-2 shadow-sm bg-light">
+                                    <video src="@vid.FilePath" controls style="width: 100%; max-height: 320px;" class="rounded"></video>
+                                    <div class="small text-muted mt-2 text-truncate">
+                                        📂 Tên file: @System.IO.Path.GetFileName(vid.FilePath)
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic ms-2">Sản phẩm này chưa có tệp video giới thiệu.</p>
+                }
+            </div>
+
+            <hr />
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning px-4">Chỉnh sửa mục này</a>
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách</a>
+            </div>
+        </div>
+    </div>
 </div>

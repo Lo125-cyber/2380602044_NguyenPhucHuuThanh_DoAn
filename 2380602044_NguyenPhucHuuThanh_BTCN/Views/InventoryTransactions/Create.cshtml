@@ -1,60 +1,115 @@
 ﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.InventoryTransaction
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Thêm nhật ký giao dịch";
 }
 
-<h1>Create</h1>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-lg-10">
+            <div class="card shadow border-0 rounded-lg">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="m-0 font-weight-bold">
+                        <i class="fas fa-edit text-warning mr-2"></i> Thêm Mới Nhật Ký Giao Dịch Kho (Thủ Công)
+                    </h5>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger px-3 py-2 d-none"></div>
 
-<h4>InventoryTransaction</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="ProductId" class="control-label"></label>
-                <select asp-for="ProductId" class ="form-control" asp-items="ViewBag.ProductId"></select>
+                        <div class="row">
+                            <div class="col-md-6 border-right">
+                                <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                                    <i class="fas fa-boxes mr-1"></i> Đối tượng & Vị trí
+                                </h6>
+                                <div class="form-group mb-3">
+                                    <label asp-for="ProductId" class="font-weight-bold text-dark small mb-1">Sản Phẩm</label>
+                                    <select asp-for="ProductId" class="form-control custom-select" asp-items="ViewBag.ProductId">
+                                        <option value="">-- Chọn sản phẩm --</option>
+                                    </select>
+                                    <span asp-validation-for="ProductId" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="WarehouseId" class="font-weight-bold text-dark small mb-1">Kho Hàng Nhận/Xuất</label>
+                                    <select asp-for="WarehouseId" class="form-control custom-select" asp-items="ViewBag.WarehouseId">
+                                        <option value="">-- Chọn kho hàng --</option>
+                                    </select>
+                                    <span asp-validation-for="WarehouseId" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="LocationId" class="font-weight-bold text-dark small mb-1">Vị Trí Kệ (Location)</label>
+                                    <select asp-for="LocationId" class="form-control custom-select" asp-items="ViewBag.LocationId">
+                                        <option value="">-- Chọn ô kệ --</option>
+                                    </select>
+                                    <span asp-validation-for="LocationId" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 pl-md-4">
+                                <h6 class="text-uppercase text-muted font-weight-bold mb-3" style="font-size: 0.8rem; letter-spacing: 0.5px;">
+                                    <i class="fas fa-exchange-alt mr-1"></i> Biến động & Chứng từ
+                                </h6>
+                                <div class="form-group mb-3">
+                                    <label asp-for="TransactionType" class="font-weight-bold text-dark small mb-1">Loại Giao Dịch</label>
+                                    <select asp-for="TransactionType" class="form-control custom-select">
+                                        <option value="">-- Chọn loại giao dịch --</option>
+                                        <option value="Receipt">Receipt (Nhập kho)</option>
+                                        <option value="GI">GI (Xuất kho)</option>
+                                        <option value="TR_OUT">TR_OUT (Xuất điều chuyển)</option>
+                                        <option value="TR_IN">TR_IN (Nhập điều chuyển)</option>
+                                        <option value="Adjustment">Adjustment (Điều chỉnh kho)</option>
+                                    </select>
+                                    <span asp-validation-for="TransactionType" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="ReferenceNo" class="font-weight-bold text-dark small mb-1">Mã Chứng Từ Đối Chiếu</label>
+                                    <input asp-for="ReferenceNo" class="form-control font-weight-bold text-dark" placeholder="Ví dụ: GR-20260618-01" required />
+                                    <span asp-validation-for="ReferenceNo" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Quantity" class="font-weight-bold text-dark small mb-1">Số Lượng Biến Động</label>
+                                    <input asp-for="Quantity" type="number" class="form-control text-right font-weight-bold text-primary" placeholder="Điền số lượng..." required />
+                                    <small class="text-muted font-italic d-block mt-1">(* Số lượng âm ứng với phiếu xuất kho)</small>
+                                    <span asp-validation-for="Quantity" class="text-danger small"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="TransactionDate" class="font-weight-bold text-dark small mb-1">Ngày Giờ Thực Hiện</label>
+                                    <input asp-for="TransactionDate" type="datetime-local" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                                    <span asp-validation-for="TransactionDate" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="card-footer bg-white border-top-0 px-0 pt-3 pb-0 d-flex justify-content-between align-items-center">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2 rounded">
+                                <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+                            </a>
+                            <button type="submit" class="btn btn-success px-5 py-2 font-weight-bold shadow-sm rounded">
+                                <i class="fas fa-save mr-1"></i> Lưu Bản Ghi
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="WarehouseId" class="control-label"></label>
-                <select asp-for="WarehouseId" class ="form-control" asp-items="ViewBag.WarehouseId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="LocationId" class="control-label"></label>
-                <select asp-for="LocationId" class ="form-control" asp-items="ViewBag.LocationId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="TransactionType" class="control-label"></label>
-                <input asp-for="TransactionType" class="form-control" />
-                <span asp-validation-for="TransactionType" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ReferenceNo" class="control-label"></label>
-                <input asp-for="ReferenceNo" class="form-control" />
-                <span asp-validation-for="ReferenceNo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Quantity" class="control-label"></label>
-                <input asp-for="Quantity" class="form-control" />
-                <span asp-validation-for="Quantity" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="TransactionDate" class="control-label"></label>
-                <input asp-for="TransactionDate" class="form-control" />
-                <span asp-validation-for="TransactionDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        $(document).ready(function () {
+            var summary = $(".validation-summary-errors");
+            if (summary.length > 0) $(".alert-danger").removeClass("d-none").html(summary.html());
+        });
+    </script>
 }

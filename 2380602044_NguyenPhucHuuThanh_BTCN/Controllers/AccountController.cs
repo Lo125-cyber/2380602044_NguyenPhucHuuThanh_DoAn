@@ -1,11 +1,15 @@
 ﻿using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Models;
+using _2380602044_NguyenPhucHuuThanh_BTCN.Repositories;
 using _2380602044_NguyenPhucHuuThanh_BTCN.ViewModels;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using System.Text;
 
 namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
 {
@@ -14,16 +18,19 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly OtpService _otpService;
 
         // CHUẨN HÓA 1: Gộp tất cả vào duy nhất 1 Constructor để Dependency Injection hoạt động ổn định
         public AccountController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager,
+            OtpService otpService)
         {
             _context = context;
             _userManager = userManager;
             _signInManager = signInManager;
+            _otpService = otpService;
         }
 
         // GET: /Account/Login
@@ -66,25 +73,48 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         {
             if (ModelState.IsValid)
             {
-                var user = new ApplicationUser
+                // Kiểm tra xem email đã tồn tại trong hệ thống chưa trước khi gửi OTP
+                var existingUser = await _userManager.FindByEmailAsync(model.Email);
+                if (existingUser != null)
                 {
-                    UserName = model.Email,
-                    Email = model.Email,
-                    FullName = model.FullName
-                };
-
-                var result = await _userManager.CreateAsync(user, model.Password);
-                if (result.Succeeded)
-                {
-                    string selectedRole = string.IsNullOrEmpty(role) ? "SalesStaff" : role;
-                    await _userManager.AddToRoleAsync(user, selectedRole);
-
-                    return RedirectToAction("Login", "Account");
+                    ModelState.AddModelError(string.Empty, "Email này đã được đăng ký trong hệ thống!");
+                    return View(model);
                 }
 
-                foreach (var error in result.Errors)
+                // 1. Tạo mã OTP ngẫu nhiên gồm 6 chữ số
+                string otpCode = new Random().Next(100000, 999999).ToString();
+
+                // 2. Lưu toàn bộ thông tin đăng ký tạm thời vào Session để sử dụng sau khi xác thực OTP thành công
+                HttpContext.Session.SetString("Register_Email", model.Email);
+                HttpContext.Session.SetString("Register_Password", model.Password);
+                HttpContext.Session.SetString("Register_FullName", model.FullName ?? "");
+                HttpContext.Session.SetString("Register_Role", string.IsNullOrEmpty(role) ? "SalesStaff" : role);
+                HttpContext.Session.SetString("Register_OTP", otpCode);
+
+                // 3. Tiến hành gửi Email thật chứa mã OTP tới người dùng thông qua IEmailSender
+                var emailSender = HttpContext.RequestServices.GetRequiredService<IEmailSender>();
+                string emailSubject = "Mã xác thực đăng ký tài khoản - WMS SYSTEM";
+                string emailBody = $@"
+                    <div style='font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; max-width: 600px;'>
+                        <h2 style='color: #007bff;'>Chào mừng bạn đến với WMS SYSTEM</h2>
+                        <p>Bạn đang thực hiện đăng ký tài khoản hệ thống. Vui lòng sử dụng mã OTP bên dưới để hoàn tất:</p>
+                        <div style='background: #f8f9fa; padding: 15px; border-radius: 5px; text-align: center; margin: 20px 0;'>
+                            <span style='font-size: 24px; font-weight: bold; letter-spacing: 5px; color: #dc3545;'>{otpCode}</span>
+                        </div>
+                        <p style='color: #6c757d; font-size: 12px;'>Mã xác thực này có hiệu lực trong vòng 5 phút. Vui lòng không chia sẻ mã này cho bất kỳ ai.</p>
+                    </div>";
+
+                try
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    // Gửi email thực tế
+                    await emailSender.SendEmailAsync(model.Email, emailSubject, emailBody);
+
+                    // Chuyển hướng người dùng sang trang nhập OTP (Giao diện VerifyOtp của AccountController)
+                    return RedirectToAction("VerifyOtp", "Account", new { email = model.Email });
+                }
+                catch (Exception ex)
+                {
+                    ModelState.AddModelError(string.Empty, $"Lỗi hệ thống không thể gửi email: {ex.Message}. Vui lòng thử lại!");
                 }
             }
             return View(model);
@@ -169,5 +199,74 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
 
             return RedirectToAction("Index", "Home");
         }
-    }
+
+        [HttpGet]
+        public IActionResult VerifyOtp(string email)
+        {
+            // Lưu vào TempData để giữ giá trị email qua POST
+            TempData["Email"] = email;
+            return View();
+        }
+        // POST: /Account/VerifyOtp
+        [HttpPost]
+        public async Task<IActionResult> VerifyOtp(string email, string otp)
+        {
+            // 1. Lấy dữ liệu tạm thời từ Session ra đối chiếu
+            var savedOtp = HttpContext.Session.GetString("Register_OTP");
+            var savedEmail = HttpContext.Session.GetString("Register_Email");
+
+            // Kiểm tra tính hợp lệ của mã OTP lưu trong Session
+            if (string.IsNullOrEmpty(savedOtp) || otp != savedOtp || email != savedEmail)
+            {
+                ModelState.AddModelError("", "Mã OTP không chính xác hoặc phiên làm việc đã hết hạn!");
+                TempData["Email"] = email;
+                return View();
+            }
+
+            // 2. Nếu mã OTP khớp, lấy các thông tin đăng ký còn lại trong Session ra để tạo User thật
+            var password = HttpContext.Session.GetString("Register_Password");
+            var fullName = HttpContext.Session.GetString("Register_FullName");
+            var role = HttpContext.Session.GetString("Register_Role");
+
+            var user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                FullName = fullName,
+                EmailConfirmed = true // Email đã được xác thực thông qua mã OTP thật
+            };
+
+            // 3. Tiến hành tạo User vào Database thông qua UserManager
+            var result = await _userManager.CreateAsync(user, password!);
+            if (result.Succeeded)
+            {
+                // Gán quyền tương ứng
+                await _userManager.AddToRoleAsync(user, role!);
+
+                // Đăng nhập tự động cho người dùng sau khi đăng ký thành công
+                await _signInManager.SignInAsync(user, isPersistent: false);
+
+                // 4. Dọn dẹp sạch sẽ dữ liệu rác trong Session để bảo mật thông tin
+                HttpContext.Session.Remove("Register_OTP");
+                HttpContext.Session.Remove("Register_Email");
+                HttpContext.Session.Remove("Register_Password");
+                HttpContext.Session.Remove("Register_FullName");
+                HttpContext.Session.Remove("Register_Role");
+
+                // Điều hướng về trang chủ thành công
+                return RedirectToAction("Index", "Home");
+            }
+
+            // Nếu xảy ra lỗi từ phía cấu hình mật khẩu của Identity, hiển thị lên màn hình
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            TempData["Email"] = email;
+            return View();
+        }
+
+        
+    } 
 }
