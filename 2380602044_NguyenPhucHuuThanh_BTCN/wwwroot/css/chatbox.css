@@ -1,0 +1,281 @@
+.warehouse-chat {
+  --chat-primary: #0f766e;
+  --chat-primary-dark: #115e59;
+  --chat-accent: #f59e0b;
+  --chat-surface: #ffffff;
+  --chat-surface-soft: #f3f7f7;
+  --chat-text: #0f172a;
+  --chat-muted: #64748b;
+  --chat-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1055;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.warehouse-chat__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 18px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--chat-primary), var(--chat-primary-dark));
+  box-shadow: var(--chat-shadow);
+  cursor: pointer;
+}
+
+.warehouse-chat__toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.warehouse-chat__toggle-text {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.warehouse-chat__panel {
+  position: absolute;
+  right: 0;
+  bottom: 76px;
+  display: grid;
+  width: min(380px, calc(100vw - 24px));
+  height: min(640px, calc(100vh - 120px));
+  background: linear-gradient(180deg, #f8fafc 0%, #eef7f5 100%);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--chat-shadow);
+  border: 1px solid rgba(15, 118, 110, 0.15);
+  grid-template-rows: auto 1fr auto auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.96);
+  transform-origin: bottom right;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+.warehouse-chat.is-open .warehouse-chat__panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.warehouse-chat__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--chat-primary-dark), #134e4a);
+}
+
+.warehouse-chat__header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.warehouse-chat__header p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.warehouse-chat__close {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.warehouse-chat__messages {
+  padding: 18px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.warehouse-chat__message {
+  display: flex;
+  margin-bottom: 14px;
+}
+
+.warehouse-chat__message.is-user {
+  justify-content: flex-end;
+}
+
+.warehouse-chat__bubble {
+  max-width: 85%;
+  padding: 12px 14px 10px;
+  border-radius: 18px;
+  background: var(--chat-surface);
+  color: var(--chat-text);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.warehouse-chat__message.is-user .warehouse-chat__bubble {
+  color: #fff;
+  background: linear-gradient(135deg, var(--chat-primary), #14b8a6);
+  border-bottom-right-radius: 6px;
+}
+
+.warehouse-chat__message.is-bot .warehouse-chat__bubble {
+  border-bottom-left-radius: 6px;
+}
+
+.warehouse-chat__message.is-bot .warehouse-chat__bubble::before {
+  content: "AI";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--chat-primary-dark), var(--chat-primary));
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.warehouse-chat__meta {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.76rem;
+  color: var(--chat-muted);
+}
+
+.warehouse-chat__message.is-user .warehouse-chat__meta {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.warehouse-chat__content {
+  margin: 0;
+  white-space: pre-line;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.warehouse-chat__suggestions {
+  display: flex;
+  gap: 8px;
+  padding: 0 18px 12px;
+  overflow-x: auto;
+}
+
+.warehouse-chat__suggestions button {
+  flex: 0 0 auto;
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--chat-primary-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.warehouse-chat__form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 14px 18px 18px;
+  background: rgba(255, 255, 255, 0.9);
+  border-top: 1px solid rgba(15, 118, 110, 0.1);
+}
+
+.warehouse-chat__input {
+  resize: none;
+  min-height: 48px;
+  max-height: 120px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  color: var(--chat-text);
+  background: var(--chat-surface-soft);
+}
+
+.warehouse-chat__input:focus {
+  outline: none;
+  border-color: rgba(15, 118, 110, 0.45);
+  box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.12);
+}
+
+.warehouse-chat__send {
+  align-self: end;
+  border: 0;
+  border-radius: 16px;
+  padding: 0 18px;
+  min-height: 48px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--chat-accent), #ea580c);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.warehouse-chat__typing {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.warehouse-chat__typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+  animation: warehouse-chat-blink 1.2s infinite ease-in-out;
+}
+
+.warehouse-chat__typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.warehouse-chat__typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes warehouse-chat-blink {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+
+  40% {
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 576px) {
+  .warehouse-chat {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+  }
+
+  .warehouse-chat__toggle {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .warehouse-chat__panel {
+    width: 100%;
+    right: 0;
+    bottom: 78px;
+    height: min(72vh, 620px);
+  }
+}

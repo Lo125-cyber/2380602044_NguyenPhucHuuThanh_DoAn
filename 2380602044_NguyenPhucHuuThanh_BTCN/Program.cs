@@ -3,6 +3,7 @@ using _2380602044_NguyenPhucHuuThanh_BTCN.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Repositories;
+using _2380602044_NguyenPhucHuuThanh_BTCN.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 
@@ -24,7 +25,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(GeminiOptions.SectionName));
 builder.Services.AddScoped<OtpService>();
+builder.Services.AddHttpClient<IChatService, ChatService>();
 builder.Services.AddSession(options => {
     options.IdleTimeout = TimeSpan.FromMinutes(1);
 });
