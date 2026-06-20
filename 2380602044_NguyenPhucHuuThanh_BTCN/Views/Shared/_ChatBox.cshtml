@@ -1,0 +1,36 @@
+<div id="warehouse-ai-chatbox"
+     class="warehouse-chat"
+     data-history-url="@Url.Action("History", "Chat")"
+     data-send-url="@Url.Action("Send", "Chat")">
+    <button type="button" class="warehouse-chat__toggle" aria-label="Mở trợ lý kho thông minh">
+        <span class="warehouse-chat__toggle-icon">AI</span>
+        <span class="warehouse-chat__toggle-text">Trợ lý kho</span>
+    </button>
+
+    <section class="warehouse-chat__panel" aria-hidden="true">
+        <header class="warehouse-chat__header">
+            <div>
+                <h2>Warehouse AI Assistant</h2>
+                <p>Tra cứu tồn kho và hỗ trợ nghiệp vụ tức thì</p>
+            </div>
+            <button type="button" class="warehouse-chat__close" aria-label="Đóng khung chat">&times;</button>
+        </header>
+
+        <div class="warehouse-chat__messages" role="log" aria-live="polite"></div>
+
+        <div class="warehouse-chat__suggestions">
+            <button type="button" data-message="Kiểm tra tồn kho sản phẩm">Tồn kho sản phẩm</button>
+            <button type="button" data-message="Sản phẩm nào sắp hết hàng?">Hàng tồn sắp hết</button>
+            <button type="button" data-message="Tổng số phiếu nhập và phiếu xuất là bao nhiêu?">Tổng phiếu nhập/xuất</button>
+        </div>
+
+        <form class="warehouse-chat__form">
+            <textarea class="warehouse-chat__input"
+                      rows="1"
+                      maxlength="500"
+                      placeholder="Nhập câu hỏi về kho hàng..."
+                      aria-label="Nội dung tin nhắn"></textarea>
+            <button type="submit" class="warehouse-chat__send">Gửi</button>
+        </form>
+    </section>
+</div>

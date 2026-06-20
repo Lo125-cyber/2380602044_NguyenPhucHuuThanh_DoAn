@@ -6,8 +6,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>_2380602044_NguyenPhucHuuThanh_BTCN</RootNamespace>
   </PropertyGroup>
-
+<PropertyGroup>
+  <TargetFramework>net9.0</TargetFramework>
+  <Nullable>enable</Nullable>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <RootNamespace>_2380602044_NguyenPhucHuuThanh_BTCN</RootNamespace>
+  <UserSecretsId>wms-gemini-local</UserSecretsId>
+</PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.104.2" />
     <PackageReference Include="CloudinaryDotNet" Version="1.29.2" />
     <PackageReference Include="MailKit" Version="4.17.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="9.0.17" />

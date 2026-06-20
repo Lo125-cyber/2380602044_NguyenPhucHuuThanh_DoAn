@@ -1,4 +1,4 @@
-﻿using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
+using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,9 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
 {
-    [Authorize(Roles = "Admin,WarehouseStaff,SalesStaff")] // Cho phép cả 3 role truy cập chung
+    [Authorize(Roles = "Admin,WarehouseStaff,SalesStaff")]
     public class ProductsController : Controller
     {
+        private const int PageSize = 10;
         private readonly ApplicationDbContext _context;
 
         public ProductsController(ApplicationDbContext context)
@@ -17,14 +18,57 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             _context = context;
         }
 
-        // GET: Products (Ai cũng được xem danh sách để tra cứu thông tin)
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchString, int pageNumber = 1)
         {
-            var products = await _context.Products.Include(p => p.Category).Where(p => !p.IsDeleted).ToListAsync();
-            return View(products);
+            var products = await _context.Products
+                .Include(p => p.Category)
+                .AsNoTracking()
+                .Where(p => !p.IsDeleted)
+                .ToListAsync();
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                products = products
+                    .Where(p =>
+                        SearchTextHelper.ContainsNormalized(p.SKU, searchString) ||
+                        SearchTextHelper.ContainsNormalized(p.ProductName, searchString) ||
+                        SearchTextHelper.ContainsNormalized(p.Category?.CategoryCode, searchString) ||
+                        SearchTextHelper.ContainsNormalized(p.Category?.CategoryName, searchString) ||
+                        SearchTextHelper.ContainsNormalized(p.Description, searchString))
+                    .ToList();
+            }
+
+            var sortedProducts = products
+                .OrderBy(p => p.ProductName)
+                .ThenBy(p => p.SKU)
+                .ToList();
+
+            return View(await PaginatedList<Product>.CreateAsync(sortedProducts.AsQueryable(), pageNumber < 1 ? 1 : pageNumber, PageSize));
         }
 
-        // GET: Products/Details/5 (Ai cũng được xem chi tiết thông tin)
+        [HttpGet]
+        public async Task<IActionResult> Autocomplete(string term)
+        {
+            var products = await _context.Products
+                .Include(p => p.Category)
+                .AsNoTracking()
+                .Where(p => !p.IsDeleted)
+                .ToListAsync();
+
+            var result = products
+                .Where(p =>
+                    SearchTextHelper.ContainsNormalized(p.SKU, term) ||
+                    SearchTextHelper.ContainsNormalized(p.ProductName, term) ||
+                    SearchTextHelper.ContainsNormalized(p.Category?.CategoryCode, term) ||
+                    SearchTextHelper.ContainsNormalized(p.Category?.CategoryName, term))
+                .Select(p => $"{p.ProductName} ({p.SKU})")
+                .Distinct()
+                .Take(3)
+                .ToList();
+
+            return Json(result);
+        }
+
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
@@ -38,9 +82,6 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             return View(product);
         }
 
-        // ================= CHỈ ADMIN MỚI ĐƯỢC THAY ĐỔI VÀ ĐỊNH MỨC TỒN KHO =================
-
-        // GET: Products/Create
         [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
@@ -48,7 +89,6 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             return View();
         }
 
-        // POST: Products/Create
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -60,11 +100,11 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["CategoryId"] = new SelectList(_context.ProductCategories.Where(c => !c.IsDeleted), "Id", "CategoryName", product.CategoryId);
             return View(product);
         }
 
-        // GET: Products/Edit/5
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
@@ -77,7 +117,6 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             return View(product);
         }
 
-        // POST: Products/Edit/5
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -95,15 +134,15 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 catch (DbUpdateConcurrencyException)
                 {
                     if (!_context.Products.Any(e => e.Id == product.Id)) return NotFound();
-                    else throw;
+                    throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["CategoryId"] = new SelectList(_context.ProductCategories.Where(c => !c.IsDeleted), "Id", "CategoryName", product.CategoryId);
             return View(product);
         }
 
-        // GET: Products/Delete/5
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
@@ -118,7 +157,6 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             return View(product);
         }
 
-        // POST: Products/Delete/5
         [HttpPost, ActionName("Delete")]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -131,6 +169,7 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 _context.Products.Update(product);
                 await _context.SaveChangesAsync();
             }
+
             return RedirectToAction(nameof(Index));
         }
     }
