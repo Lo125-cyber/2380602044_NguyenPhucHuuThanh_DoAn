@@ -4,24 +4,35 @@
     ViewData["Title"] = "Lịch Sử Giao Dịch Kho";
 }
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h3 class="text-dark font-weight-bold mb-1">
-                <i class="fas fa-history text-secondary mr-2"></i> Lịch Sử Giao Dịch Biến Động Kho
-            </h3>
-            <p class="text-muted small mb-0">Theo dõi toàn bộ các luồng Nhập, Xuất, Điều chuyển và Điều chỉnh tồn kho.</p>
+<div class="container-fluid">
+    <div class="hero-panel mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="hero-eyebrow">Biến động kho</span>
+                <h1 class="hero-title">Lịch sử giao dịch kho theo thời gian thực tế</h1>
+                <p class="hero-subtitle">Tổng hợp đầy đủ các nghiệp vụ nhập, xuất, điều chuyển và điều chỉnh với cấu trúc rõ ràng hơn để dễ rà soát.</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="hero-actions">
+                    <a asp-action="Create" class="btn btn-dark hero-action-btn">Tạo giao dịch thủ công</a>
+                </div>
+            </div>
         </div>
-        <a asp-action="Create" class="btn btn-dark px-4 py-2 font-weight-bold shadow-sm rounded">
-            <i class="fas fa-plus-circle text-warning mr-1"></i> Tạo Giao Dịch Thủ Công
-        </a>
+        <div class="summary-strip">
+            <div class="summary-chip">Tổng giao dịch<strong>@Model.Count()</strong></div>
+        </div>
     </div>
 
-    <div class="card shadow border-0 rounded-lg">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped align-middle mb-0">
-                    <thead class="thead-dark">
+    <div class="content-card">
+        <div class="section-toolbar">
+            <div>
+                <h2 class="section-title">Danh sách giao dịch</h2>
+                <p class="section-note">Menu thao tác từng dòng vẫn được giữ nguyên như trước.</p>
+            </div>
+        </div>
+        <div class="table-responsive table-shell">
+            <table class="table app-table align-middle">
+                <thead>
                         <tr>
                             <th class="pl-4" style="width: 15%;">Loại Giao Dịch</th>
                             <th style="width: 15%;">Mã Chứng Từ</th>
@@ -31,13 +42,13 @@
                             <th class="text-center" style="width: 13%;">Ngày Thực Hiện</th>
                             <th class="text-center" style="width: 5%;">Thao Tác</th>
                         </tr>
-                    </thead>
-                    <tbody>
+                </thead>
+                <tbody>
                         @if (!Model.Any())
                         {
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-5">
-                                    <i class="fas fa-folder-open fa-2x d-block mb-2"></i> Chưa có bất kỳ giao dịch kho nào được ghi nhận.
+                                <td colspan="7" class="text-center table-empty">
+                                    Chưa có bất kỳ giao dịch kho nào được ghi nhận.
                                 </td>
                             </tr>
                         }
@@ -49,29 +60,29 @@
                                     <td class="pl-4 font-weight-bold">
                                         @if (item.TransactionType == "Receipt" || item.TransactionType == "TR_IN")
                                         {
-                                            <span class="badge badge-success px-2 py-1"><i class="fas fa-arrow-alt-circle-down mr-1"></i> @item.TransactionType</span>
+                                            <span class="pill-badge pill-green">@item.TransactionType</span>
                                         }
                                         else if (item.TransactionType == "GI" || item.TransactionType == "TR_OUT")
                                         {
-                                            <span class="badge badge-danger px-2 py-1"><i class="fas fa-arrow-alt-circle-up mr-1"></i> @item.TransactionType</span>
+                                            <span class="pill-badge pill-red">@item.TransactionType</span>
                                         }
                                         else
                                         {
-                                            <span class="badge badge-warning px-2 py-1 text-dark"><i class="fas fa-sync-alt mr-1"></i> @item.TransactionType</span>
+                                            <span class="pill-badge pill-amber">@item.TransactionType</span>
                                         }
                                     </td>
-                                    <td><code class="text-dark font-weight-bold">@item.ReferenceNo</code></td>
+                                    <td><code class="data-code">@item.ReferenceNo</code></td>
                                     <td>
-                                        <div class="text-dark font-weight-bold">@item.Product?.ProductName</div>
+                                        <div class="text-dark fw-bold">@item.Product?.ProductName</div>
                                     </td>
                                     <td>
-                                        <div class="small mb-0 text-secondary font-weight-bold">🏭 @item.Warehouse?.WarehouseCode</div>
+                                        <div class="small mb-0 text-secondary fw-bold">@item.Warehouse?.WarehouseCode</div>
                                         @if (item.Location != null)
                                         {
-                                            <span class="badge badge-light border text-muted px-1 mt-1 font-weight-normal" style="font-size: 0.75rem;">📍 @item.Location.LocationCode</span>
+                                            <span class="pill-badge pill-blue mt-2">@item.Location.LocationCode</span>
                                         }
                                     </td>
-                                    <td class="text-right font-weight-bold @(item.Quantity >= 0 ? "text-success" : "text-danger")" style="font-size: 1rem;">
+                                    <td class="text-right fw-bold @(item.Quantity >= 0 ? "text-success" : "text-danger")" style="font-size: 1rem;">
                                         @(item.Quantity >= 0 ? "+" : "")@item.Quantity.ToString("N0")
                                     </td>
                                     <td class="text-center small text-muted">
@@ -79,23 +90,22 @@
                                     </td>
                                     <td class="text-center">
                                         <div class="btn-group dropdown">
-                                            <button class="btn btn-sm btn-light border dropdown-toggle custom-transaction-dropdown-btn" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                <i class="fas fa-cog"></i> Điều khiển
+                                            <button class="btn btn-sm btn-light border dropdown-toggle custom-transaction-dropdown-btn" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                Điều khiển
                                             </button>
-                                            <div class="dropdown-menu dropdown-menu-right shadow border-0 py-2">
-                                                <a class="dropdown-item text-primary font-weight-bold py-2" asp-action="Details" asp-route-id="@item.Id"><i class="fas fa-info-circle mr-2"></i> Xem chi tiết</a>
-                                                <a class="dropdown-item text-secondary font-weight-bold py-2" asp-action="Edit" asp-route-id="@item.Id"><i class="fas fa-edit mr-2"></i> Sửa bản ghi</a>
+                                            <div class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                                <a class="dropdown-item text-primary fw-bold py-2" asp-action="Details" asp-route-id="@item.Id">Xem chi tiết</a>
+                                                <a class="dropdown-item text-secondary fw-bold py-2" asp-action="Edit" asp-route-id="@item.Id">Sửa bản ghi</a>
                                                 <div class="dropdown-divider"></div>
-                                                <a class="dropdown-item text-danger font-weight-bold py-2" asp-action="Delete" asp-route-id="@item.Id"><i class="fas fa-trash-alt mr-2"></i> Xóa dữ liệu</a>
+                                                <a class="dropdown-item text-danger fw-bold py-2" asp-action="Delete" asp-route-id="@item.Id">Xóa dữ liệu</a>
                                             </div>
                                         </div>
                                     </td>
                                 </tr>
                             }
                         }
-                    </tbody>
-                </table>
-            </div>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

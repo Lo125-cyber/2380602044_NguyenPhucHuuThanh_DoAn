@@ -124,6 +124,7 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
+            HttpContext.Session.Remove("WarehouseAiChatHistory");
             await _signInManager.SignOutAsync();
             return RedirectToAction("Login", "Account");
         }

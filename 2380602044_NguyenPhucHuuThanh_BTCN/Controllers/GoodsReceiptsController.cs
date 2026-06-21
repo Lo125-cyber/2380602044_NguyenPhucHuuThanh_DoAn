@@ -1,5 +1,7 @@
 using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Models;
+using _2380602044_NguyenPhucHuuThanh_BTCN.Services;
+using ClosedXML.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -13,10 +15,12 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
     {
         private const int PageSize = 10;
         private readonly ApplicationDbContext _context;
+        private readonly IInventoryTransactionService _inventoryTransactionService;
 
-        public GoodsReceiptsController(ApplicationDbContext context)
+        public GoodsReceiptsController(ApplicationDbContext context, IInventoryTransactionService inventoryTransactionService)
         {
             _context = context;
+            _inventoryTransactionService = inventoryTransactionService;
         }
 
         public async Task<IActionResult> Index(string? searchString, int pageNumber = 1)
@@ -40,7 +44,7 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                     .ToList();
             }
 
-            return View(await PaginatedList<GoodsReceipt>.CreateAsync(receipts.AsQueryable(), pageNumber < 1 ? 1 : pageNumber, PageSize));
+            return View(await PaginatedList<GoodsReceipt>.CreateAsync(receipts, pageNumber < 1 ? 1 : pageNumber, PageSize));
         }
 
         [HttpGet]
@@ -82,6 +86,61 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             if (receipt == null) return NotFound();
 
             return View(receipt);
+        }
+
+        public async Task<IActionResult> ExportExcel(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var receipt = await _context.GoodsReceipts
+                .Include(g => g.Warehouse)
+                .Include(g => g.CreatedByUser)
+                .Include(g => g.Details!)
+                    .ThenInclude(d => d.Product)
+                .Include(g => g.Details!)
+                    .ThenInclude(d => d.Location)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (receipt == null) return NotFound();
+
+            using var workbook = new XLWorkbook();
+            var worksheet = workbook.Worksheets.Add("PhieuNhap");
+
+            worksheet.Cell(1, 1).Value = "CHI TIET PHIEU NHAP KHO";
+            worksheet.Range(1, 1, 1, 6).Merge().Style.Font.SetBold().Font.FontSize = 16;
+
+            worksheet.Cell(3, 1).Value = "Ma phieu";
+            worksheet.Cell(3, 2).Value = receipt.ReceiptNo;
+            worksheet.Cell(4, 1).Value = "Kho";
+            worksheet.Cell(4, 2).Value = receipt.Warehouse?.WarehouseName ?? string.Empty;
+            worksheet.Cell(5, 1).Value = "Ngay nhap";
+            worksheet.Cell(5, 2).Value = receipt.ReceiptDate;
+            worksheet.Cell(5, 2).Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
+            worksheet.Cell(6, 1).Value = "Nguoi lap";
+            worksheet.Cell(6, 2).Value = receipt.CreatedByUser?.FullName ?? receipt.CreatedByUser?.Email ?? string.Empty;
+
+            WriteHeaderRow(worksheet, 8, "STT", "SKU", "Ten san pham", "Vi tri", "So luong", "Don vi");
+
+            var row = 9;
+            var index = 1;
+            foreach (var detail in receipt.Details ?? [])
+            {
+                worksheet.Cell(row, 1).Value = index++;
+                worksheet.Cell(row, 2).Value = detail.Product?.SKU ?? string.Empty;
+                worksheet.Cell(row, 3).Value = detail.Product?.ProductName ?? string.Empty;
+                worksheet.Cell(row, 4).Value = detail.Location?.LocationName ?? string.Empty;
+                worksheet.Cell(row, 5).Value = detail.Quantity;
+                worksheet.Cell(row, 6).Value = detail.Product?.Unit ?? string.Empty;
+                row++;
+            }
+
+            worksheet.Columns().AdjustToContents();
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            stream.Position = 0;
+            return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"PhieuNhap_{receipt.ReceiptNo}.xlsx");
         }
 
         public IActionResult Create()
@@ -135,39 +194,15 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
 
                     foreach (var detail in goodsReceipt.Details!)
                     {
-                        var inventory = await _context.Inventories
-                            .FirstOrDefaultAsync(i => i.ProductId == detail.ProductId
-                                                   && i.WarehouseId == goodsReceipt.WarehouseId
-                                                   && i.LocationId == detail.LocationId);
-
-                        if (inventory == null)
-                        {
-                            inventory = new Inventory
-                            {
-                                ProductId = detail.ProductId,
-                                WarehouseId = goodsReceipt.WarehouseId,
-                                LocationId = detail.LocationId,
-                                Quantity = detail.Quantity
-                            };
-                            _context.Inventories.Add(inventory);
-                        }
-                        else
-                        {
-                            inventory.Quantity += detail.Quantity;
-                            _context.Inventories.Update(inventory);
-                        }
-
-                        var transaction = new InventoryTransaction
-                        {
-                            ProductId = detail.ProductId,
-                            WarehouseId = goodsReceipt.WarehouseId,
-                            LocationId = detail.LocationId,
-                            TransactionType = "Receipt",
-                            ReferenceNo = goodsReceipt.ReceiptNo,
-                            Quantity = detail.Quantity,
-                            TransactionDate = DateTime.Now
-                        };
-                        _context.InventoryTransactions.Add(transaction);
+                        await _inventoryTransactionService.ApplyChangeAsync(
+                            detail.ProductId,
+                            goodsReceipt.WarehouseId,
+                            detail.LocationId,
+                            detail.Quantity,
+                            "Receipt",
+                            goodsReceipt.ReceiptNo,
+                            userId,
+                            "Nhap kho tu phieu nhap.");
                     }
 
                     await _context.SaveChangesAsync();
@@ -205,6 +240,17 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 .ToList();
 
             return View(goodsReceipt);
+        }
+
+        private static void WriteHeaderRow(IXLWorksheet worksheet, int row, params string[] headers)
+        {
+            for (var i = 0; i < headers.Length; i++)
+            {
+                var cell = worksheet.Cell(row, i + 1);
+                cell.Value = headers[i];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.LightGray;
+            }
         }
     }
 }

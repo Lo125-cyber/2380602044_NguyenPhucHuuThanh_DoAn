@@ -8,15 +8,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Hệ thống Quản lý Kho</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/chatbox.css" asp-append-version="true" />
 </head>
 <body>
+    <div class="app-backdrop" aria-hidden="true">
+        <span class="app-backdrop-orb orb-one"></span>
+        <span class="app-backdrop-orb orb-two"></span>
+        <span class="app-backdrop-grid"></span>
+    </div>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg navbar-light app-navbar mb-4">
             <div class="container-fluid">
-                <a class="navbar-brand font-weight-bold text-primary" asp-area="" asp-controller="Home" asp-action="Index">📦 WMS SYSTEM</a>
+                <a class="navbar-brand app-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="app-brand-mark">W</span>
+                    <span>
+                        <span class="d-block">WareWise</span>
+                        <small class="app-brand-subtitle">Warehouse Management</small>
+                    </span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -33,15 +47,15 @@
                             {
                                 <li class="nav-item dropdown">
                                     <a class="nav-link dropdown-toggle text-dark font-weight-bold text-success" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        ⚙️ Quản lý hệ thống
+                                        Quản lý hệ thống
                                     </a>
                                     <ul class="dropdown-menu" aria-labelledby="adminDropdown">
-                                        <li><a class="dropdown-item" asp-controller="Warehouses" asp-action="Index">Quản lý Kho</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Warehouses" asp-action="Index">Kho hàng</a></li>
                                         <li><a class="dropdown-item" asp-controller="Locations" asp-action="Index">Vị trí lưu trữ</a></li>
                                         <li><a class="dropdown-item" asp-controller="ProductCategories" asp-action="Index">Danh mục hàng hóa</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Products" asp-action="Index">Cấu hình Sản phẩm & Định mức</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Products" asp-action="Index">Hàng hóa</a></li>
                                         <li><hr class="dropdown-divider"></li>
-                                        <li><a class="dropdown-item font-weight-bold text-primary" asp-controller="Users" asp-action="Index">👥 Phân quyền thành viên</a></li>
+                                        <li><a class="dropdown-item font-weight-bold text-primary" asp-controller="Users" asp-action="Index">Phân quyền thành viên</a></li>
                                     </ul>
                                 </li>
                             }
@@ -52,7 +66,7 @@
                                     <a class="nav-link text-dark font-weight-bold d-flex align-items-center gap-2"
                                        asp-controller="ProductMedias"
                                        asp-action="Index">
-                                        🖼️ <span>Quản lý ảnh sản phẩm</span>
+                                        <span>Ảnh sản phẩm</span>
                                     </a>
                                 </li>
                             }
@@ -61,7 +75,7 @@
                             {
                                 <li class="nav-item dropdown">
                                     <a class="nav-link dropdown-toggle text-dark font-weight-bold text-warning" href="#" id="warehouseDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        🏭 Nghiệp vụ Kho
+                                        Nghiệp vụ kho
                                     </a>
                                     <ul class="dropdown-menu" aria-labelledby="warehouseDropdown">
                                         <li><a class="dropdown-item" asp-controller="GoodsReceipts" asp-action="Index">Nhập hàng</a></li>
@@ -76,10 +90,10 @@
                             }
 
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Inventories" asp-action="Index">📊 Tra cứu tồn kho</a>
+                                <a class="nav-link text-dark quick-nav-link" asp-controller="Inventories" asp-action="Index">Tồn kho</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Products" asp-action="Index">📦 Hàng hóa</a>
+                                <a class="nav-link text-dark quick-nav-link" asp-controller="Products" asp-action="Index">Hàng hóa</a>
                             </li>
                         }
                     </ul>
@@ -88,7 +102,7 @@
                         @if (SignInManager.IsSignedIn(User))
                         {
                             <li class="nav-item d-flex align-items-center">
-                                <span class="nav-link text-dark font-weight-bold me-2">👋 Xin chào, @User.Identity?.Name!</span>
+                                <span class="nav-link text-dark font-weight-bold me-2 app-user-chip">Xin chào, @User.Identity?.Name!</span>
                             </li>
                             <li class="nav-item">
                                 <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post">
@@ -110,16 +124,17 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="container app-shell">
+        <main role="main" class="app-page page-surface">
             @RenderBody()
         </main>
     </div>
     @await Html.PartialAsync("_ChatBox")
 
-    <footer class="border-top footer text-muted text-center py-3 bg-light mt-5">
+    <footer class="border-top footer text-muted text-center py-3 mt-5">
         <div class="container">
-            &copy; 2026 - Quản Lý Kho Hàng Hóa - Đồ án thực hành C#
+            <div class="footer-brand">Quản Lý Kho Hàng Hóa</div>
+            <div>&copy; 2026 - Đồ án thực hành C#</div>
         </div>
     </footer>
 

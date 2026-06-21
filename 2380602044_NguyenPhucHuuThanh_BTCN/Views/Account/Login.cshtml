@@ -1,36 +1,76 @@
-﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.ViewModels.LoginViewModel
+@model _2380602044_NguyenPhucHuuThanh_BTCN.ViewModels.LoginViewModel
 
-<h2>Đăng nhập</h2>
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
 
-<form asp-action="Login">
+<div class="auth-shell">
+    <div class="auth-grid">
+        <section class="auth-hero">
+            <div>
+                <span class="hero-eyebrow">Đăng nhập</span>
+                <h1 class="hero-title">Truy cập hệ thống quản lý kho</h1>
+                <p class="hero-subtitle">Tiếp tục làm việc với các chức năng nhập xuất, tồn kho và điều phối nghiệp vụ trong một giao diện rõ ràng hơn.</p>
+            </div>
+            <div class="auth-list">
+                <div class="auth-list-item">
+                    <strong>Điều hướng trực quan</strong>
+                    Vào nhanh các nhóm chức năng ngay từ thanh menu chính.
+                </div>
+                <div class="auth-list-item">
+                    <strong>Giữ nguyên quy trình</strong>
+                    Giao diện được làm mới nhưng không thay đổi xử lý đăng nhập.
+                </div>
+                <div class="auth-list-item">
+                    <strong>Đăng nhập linh hoạt</strong>
+                    Hỗ trợ cả tài khoản hệ thống và Google như trước.
+                </div>
+            </div>
+        </section>
 
-    <div class="mb-3">
-        <label>Email</label>
-        <input asp-for="Email" class="form-control" />
+        <section class="auth-card">
+            <h2 class="auth-card-title">Đăng nhập</h2>
+            <p class="auth-card-subtitle">Nhập thông tin tài khoản để vào hệ thống.</p>
+
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email">Email</label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password">Mật khẩu</label>
+                    <input asp-for="Password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">Ghi nhớ đăng nhập</label>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">
+                    Đăng nhập
+                </button>
+
+                <div class="social-separator">Hoặc sử dụng tài khoản mạng xã hội</div>
+
+                <a asp-controller="Account" asp-action="LoginWithGoogle" class="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-google" viewBox="0 0 16 16">
+                        <path d="M15.545 6.558a9.4 9.4 0 0 1 .139 1.626c0 2.434-.87 4.492-2.384 5.885h.002C11.978 15.292 10.158 16 8 16A8 8 0 1 1 8 0c2.158 0 3.92.8 5.242 2.058l-2.423 2.423C9.922 3.567 9.074 3.2 8 3.2c-2.43 0-4.407 2.046-4.407 4.8 0 2.754 1.978 4.8 4.407 4.8 1.91 0 3.424-1.088 3.864-2.615H8v-3.3z" />
+                    </svg>
+                    <span class="fw-bold">Đăng nhập bằng Google</span>
+                </a>
+            </form>
+        </section>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label>Mật khẩu</label>
-        <input asp-for="Password" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <input asp-for="RememberMe" />
-        Ghi nhớ đăng nhập
-    </div>
-
-    <button class="btn btn-success">
-        Đăng nhập
-    </button>
-
-    <divclass ="mt-3 text-center">
-        <p class="text-muted">Hoặc sử dụng tài khoản mạng xã hội</p>
-        <a asp-controller="Account" asp-action="LoginWithGoogle" class="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2 shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-google" viewBox="0 0 16 16">
-                <path d="M15.545 6.558a9.4 9.4 0 0 1 .139 1.626c0 2.434-.87 4.492-2.384 5.885h.002C11.978 15.292 10.158 16 8 16A8 8 0 1 1 8 0c2.158 0 3.92.8 5.242 2.058l-2.423 2.423C9.922 3.567 9.074 3.2 8 3.2c-2.43 0-4.407 2.046-4.407 4.8 0 2.754 1.978 4.8 4.407 4.8 1.91 0 3.424-1.088 3.864-2.615H8v-3.3z" />
-            </svg>
-            <span class="fw-bold">Đăng nhập bằng Google</span>
-        </a>
-        </div>
-
-</form>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

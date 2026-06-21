@@ -1,11 +1,14 @@
 ﻿using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Models;
+using _2380602044_NguyenPhucHuuThanh_BTCN.Services;
+using ClosedXML.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
@@ -14,10 +17,12 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
     public class TransferOrdersController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly IInventoryTransactionService _inventoryTransactionService;
 
-        public TransferOrdersController(ApplicationDbContext context)
+        public TransferOrdersController(ApplicationDbContext context, IInventoryTransactionService inventoryTransactionService)
         {
             _context = context;
+            _inventoryTransactionService = inventoryTransactionService;
         }
 
         // GET: TransferOrders
@@ -88,19 +93,15 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                             var prodName = _context.Products.Find(detail.ProductId)?.ProductName ?? "Sản phẩm";
                             throw new Exception($"Sản phẩm '{prodName}' tại kho nguồn không đủ số lượng tồn để điều chuyển!");
                         }
-                        sourceInv.Quantity -= detail.Quantity;
-
-                        // Lưu lịch sử xuất điều chuyển (Lấy LocationId từ bản ghi tồn kho nguồn)
-                        _context.InventoryTransactions.Add(new InventoryTransaction
-                        {
-                            ProductId = detail.ProductId,
-                            WarehouseId = transferOrder.SourceWarehouseId,
-                            LocationId = sourceInv.LocationId, // Lấy kế thừa từ dòng tồn kho gốc
-                            TransactionType = "TR_OUT",
-                            ReferenceNo = transferOrder.TransferNo,
-                            Quantity = -detail.Quantity,
-                            TransactionDate = DateTime.Now
-                        });
+                        await _inventoryTransactionService.ApplyChangeAsync(
+                            detail.ProductId,
+                            transferOrder.SourceWarehouseId,
+                            sourceInv.LocationId,
+                            -detail.Quantity,
+                            "TR_OUT",
+                            transferOrder.TransferNo,
+                            User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier),
+                            "Dieu chuyen kho - xuat kho nguon.");
 
                         // --- 2. CỘNG TỒN KHO ĐÍCH ---
                         // Tìm bản ghi tồn kho của sản phẩm tại Kho đích
@@ -108,34 +109,16 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                             .FirstOrDefaultAsync(i => i.ProductId == detail.ProductId &&
                                                       i.WarehouseId == transferOrder.DestinationWarehouseId);
 
-                        if (destInv == null)
-                        {
-                            // Nếu kho đích chưa từng tồn tại sản phẩm này, lấy đại diện LocationId từ kho nguồn sang
-                            destInv = new Inventory
-                            {
-                                ProductId = detail.ProductId,
-                                WarehouseId = transferOrder.DestinationWarehouseId,
-                                LocationId = sourceInv.LocationId,
-                                Quantity = detail.Quantity
-                            };
-                            _context.Inventories.Add(destInv);
-                        }
-                        else
-                        {
-                            destInv.Quantity += detail.Quantity;
-                        }
-
-                        // Lưu lịch sử nhập điều chuyển
-                        _context.InventoryTransactions.Add(new InventoryTransaction
-                        {
-                            ProductId = detail.ProductId,
-                            WarehouseId = transferOrder.DestinationWarehouseId,
-                            LocationId = destInv.LocationId,
-                            TransactionType = "TR_IN",
-                            ReferenceNo = transferOrder.TransferNo,
-                            Quantity = detail.Quantity,
-                            TransactionDate = DateTime.Now
-                        });
+                        var destinationLocationId = destInv?.LocationId ?? sourceInv.LocationId;
+                        await _inventoryTransactionService.ApplyChangeAsync(
+                            detail.ProductId,
+                            transferOrder.DestinationWarehouseId,
+                            destinationLocationId,
+                            detail.Quantity,
+                            "TR_IN",
+                            transferOrder.TransferNo,
+                            User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier),
+                            "Dieu chuyen kho - nhap kho dich.");
                     }
 
                     await _context.SaveChangesAsync();
@@ -177,6 +160,76 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             }
 
             return View(transferOrder);
+        }
+
+        public async Task<IActionResult> ExportExcel(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var transferOrder = await _context.TransferOrders
+                .Include(t => t.SourceWarehouse)
+                .Include(t => t.DestinationWarehouse)
+                .Include(t => t.Details!)
+                    .ThenInclude(d => d.Product)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (transferOrder == null)
+            {
+                return NotFound();
+            }
+
+            using var workbook = new XLWorkbook();
+            var worksheet = workbook.Worksheets.Add("DieuChuyenKho");
+
+            worksheet.Cell(1, 1).Value = "CHI TIET PHIEU DIEU CHUYEN KHO";
+            worksheet.Range(1, 1, 1, 5).Merge().Style.Font.SetBold().Font.FontSize = 16;
+
+            worksheet.Cell(3, 1).Value = "Ma phieu";
+            worksheet.Cell(3, 2).Value = transferOrder.TransferNo;
+            worksheet.Cell(4, 1).Value = "Kho nguon";
+            worksheet.Cell(4, 2).Value = transferOrder.SourceWarehouse?.WarehouseName ?? string.Empty;
+            worksheet.Cell(5, 1).Value = "Kho dich";
+            worksheet.Cell(5, 2).Value = transferOrder.DestinationWarehouse?.WarehouseName ?? string.Empty;
+            worksheet.Cell(6, 1).Value = "Ngay tao";
+            worksheet.Cell(6, 2).Value = transferOrder.CreatedDate;
+            worksheet.Cell(6, 2).Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
+            worksheet.Cell(7, 1).Value = "Trang thai";
+            worksheet.Cell(7, 2).Value = transferOrder.Status;
+
+            WriteHeaderRow(worksheet, 9, "STT", "SKU", "Ten san pham", "So luong", "Don vi");
+
+            var row = 10;
+            var stt = 1;
+            foreach (var detail in transferOrder.Details ?? [])
+            {
+                worksheet.Cell(row, 1).Value = stt++;
+                worksheet.Cell(row, 2).Value = detail.Product?.SKU ?? string.Empty;
+                worksheet.Cell(row, 3).Value = detail.Product?.ProductName ?? string.Empty;
+                worksheet.Cell(row, 4).Value = detail.Quantity;
+                worksheet.Cell(row, 5).Value = detail.Product?.Unit ?? string.Empty;
+                row++;
+            }
+
+            worksheet.Columns().AdjustToContents();
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"DieuChuyenKho_{transferOrder.TransferNo}.xlsx");
+        }
+
+        private static void WriteHeaderRow(IXLWorksheet worksheet, int row, params string[] headers)
+        {
+            for (var i = 0; i < headers.Length; i++)
+            {
+                var cell = worksheet.Cell(row, i + 1);
+                cell.Value = headers[i];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.LightGray;
+            }
         }
     }
 }

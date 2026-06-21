@@ -18,8 +18,10 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? searchString, int pageNumber = 1)
+        public async Task<IActionResult> Index(string? searchString, string? term, int pageNumber = 1)
         {
+            searchString = string.IsNullOrWhiteSpace(searchString) ? term : searchString;
+
             var query = _context.Inventories
                 .Include(i => i.Location)
                 .Include(i => i.Product)
@@ -46,12 +48,17 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 .ThenBy(i => i.Product?.SKU)
                 .ToList();
 
-            return View(await PaginatedList<Inventory>.CreateAsync(sortedItems.AsQueryable(), pageNumber < 1 ? 1 : pageNumber, PageSize));
+            return View(await PaginatedList<Inventory>.CreateAsync(sortedItems, pageNumber < 1 ? 1 : pageNumber, PageSize));
         }
 
         [HttpGet]
-        public async Task<IActionResult> Autocomplete(string term)
+        public async Task<IActionResult> Autocomplete(string? term)
         {
+            if (string.IsNullOrWhiteSpace(term))
+            {
+                return Json(new { keywords = Array.Empty<string>(), products = Array.Empty<object>() });
+            }
+
             var suggestions = await _context.Inventories
                 .Include(i => i.Product)
                 .Include(i => i.Warehouse)
@@ -59,19 +66,47 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 .AsNoTracking()
                 .ToListAsync();
 
-            var result = suggestions
+            var matchedItems = suggestions
                 .Where(i =>
                     SearchTextHelper.ContainsNormalized(i.Product?.ProductName, term) ||
                     SearchTextHelper.ContainsNormalized(i.Product?.SKU, term) ||
                     SearchTextHelper.ContainsNormalized(i.Location?.LocationCode, term) ||
-                    SearchTextHelper.ContainsNormalized(i.Warehouse?.WarehouseCode, term))
-                .Select(i => i.Product?.ProductName ?? i.Product?.SKU ?? string.Empty)
+                    SearchTextHelper.ContainsNormalized(i.Location?.LocationName, term) ||
+                    SearchTextHelper.ContainsNormalized(i.Warehouse?.WarehouseCode, term) ||
+                    SearchTextHelper.ContainsNormalized(i.Warehouse?.WarehouseName, term))
+                .ToList();
+
+            var keywords = matchedItems
+                .SelectMany(i => new[]
+                {
+                    i.Product?.ProductName,
+                    i.Product?.SKU,
+                    i.Warehouse?.WarehouseName,
+                    i.Location?.LocationName
+                })
+                .Where(x => SearchTextHelper.ContainsNormalized(x, term))
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Distinct()
                 .Take(3)
                 .ToList();
 
-            return Json(result);
+            var products = matchedItems
+                .Where(i => i.Product != null)
+                .GroupBy(i => i.ProductId)
+                .Select(group =>
+                {
+                    var first = group.First();
+                    return new
+                    {
+                        label = first.Product!.ProductName,
+                        searchValue = first.Product.ProductName,
+                        subLabel = $"{first.Product.SKU} • {first.Warehouse?.WarehouseName} • {first.Location?.LocationName}"
+                    };
+                })
+                .Take(5)
+                .ToList();
+
+            return Json(new { keywords, products });
         }
 
         public async Task<IActionResult> Details(int? id)
@@ -91,95 +126,43 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
 
         public IActionResult Create()
         {
-            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "ProductName");
-            ViewData["WarehouseId"] = new SelectList(_context.Warehouses, "Id", "WarehouseCode");
-            ViewData["LocationId"] = new SelectList(_context.Locations, "Id", "LocationCode");
-            return View();
+            TempData["ErrorMessage"] = "Khong duoc tao ton kho thu cong. Hay su dung phieu nhap, phieu xuat, kiem ke hoac dieu chinh kho.";
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,ProductId,WarehouseId,LocationId,Quantity")] Inventory inventory)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(inventory);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-
-            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "ProductName", inventory.ProductId);
-            ViewData["WarehouseId"] = new SelectList(_context.Warehouses, "Id", "WarehouseCode", inventory.WarehouseId);
-            ViewData["LocationId"] = new SelectList(_context.Locations, "Id", "LocationCode", inventory.LocationId);
-            return View(inventory);
+            TempData["ErrorMessage"] = "Khong duoc cap nhat ton kho truc tiep.";
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null) return NotFound();
-
-            var inventory = await _context.Inventories.FindAsync(id);
-            if (inventory == null) return NotFound();
-
-            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "ProductName", inventory.ProductId);
-            ViewData["WarehouseId"] = new SelectList(_context.Warehouses, "Id", "WarehouseCode", inventory.WarehouseId);
-            ViewData["LocationId"] = new SelectList(_context.Locations, "Id", "LocationCode", inventory.LocationId);
-            return View(inventory);
+            TempData["ErrorMessage"] = "Khong duoc sua ton kho truc tiep.";
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,ProductId,WarehouseId,LocationId,Quantity")] Inventory inventory)
         {
-            if (id != inventory.Id) return NotFound();
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(inventory);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!InventoryExists(inventory.Id)) return NotFound();
-                    throw;
-                }
-                return RedirectToAction(nameof(Index));
-            }
-
-            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "ProductName", inventory.ProductId);
-            ViewData["WarehouseId"] = new SelectList(_context.Warehouses, "Id", "WarehouseCode", inventory.WarehouseId);
-            ViewData["LocationId"] = new SelectList(_context.Locations, "Id", "LocationCode", inventory.LocationId);
-            return View(inventory);
+            TempData["ErrorMessage"] = "Khong duoc sua ton kho truc tiep.";
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null) return NotFound();
-
-            var inventory = await _context.Inventories
-                .Include(i => i.Location)
-                .Include(i => i.Product)
-                .Include(i => i.Warehouse)
-                .FirstOrDefaultAsync(m => m.Id == id);
-
-            if (inventory == null) return NotFound();
-
-            return View(inventory);
+            TempData["ErrorMessage"] = "Khong duoc xoa ton kho truc tiep.";
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var inventory = await _context.Inventories.FindAsync(id);
-            if (inventory != null)
-            {
-                _context.Inventories.Remove(inventory);
-            }
-
-            await _context.SaveChangesAsync();
+            TempData["ErrorMessage"] = "Khong duoc xoa ton kho truc tiep.";
             return RedirectToAction(nameof(Index));
         }
 

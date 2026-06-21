@@ -32,6 +32,7 @@
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="9.0.12" />
     <PackageReference Include="MimeKit" Version="4.17.0" />
     <PackageReference Include="Slugify.Core" Version="5.1.1" />
+	<PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.6" />
   </ItemGroup>
 
 </Project>

@@ -39,7 +39,7 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 .ThenBy(c => c.CategoryName)
                 .ToList();
 
-            return View(await PaginatedList<ProductCategory>.CreateAsync(sortedCategories.AsQueryable(), pageNumber < 1 ? 1 : pageNumber, PageSize));
+            return View(await PaginatedList<ProductCategory>.CreateAsync(sortedCategories, pageNumber < 1 ? 1 : pageNumber, PageSize));
         }
 
         [HttpGet]

@@ -1,39 +1,80 @@
-﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.ViewModels.RegisterViewModel
+@model _2380602044_NguyenPhucHuuThanh_BTCN.ViewModels.RegisterViewModel
 
-<h2>Đăng ký</h2>
+@{
+    ViewData["Title"] = "Đăng ký";
+}
 
-<form asp-action="Register">
+<div class="auth-shell">
+    <div class="auth-grid">
+        <section class="auth-hero">
+            <div>
+                <span class="hero-eyebrow">Tài khoản mới</span>
+                <h1 class="hero-title">Tạo tài khoản làm việc</h1>
+                <p class="hero-subtitle">Đăng ký thành viên mới để tham gia vận hành kho, theo dõi hàng hóa và cộng tác đúng theo vai trò được phân quyền.</p>
+            </div>
+            <div class="auth-list">
+                <div class="auth-list-item">
+                    <strong>Vai trò rõ ràng</strong>
+                    Chọn đúng nhóm công việc để hệ thống cấp quyền phù hợp.
+                </div>
+                <div class="auth-list-item">
+                    <strong>Biểu mẫu dễ điền</strong>
+                    Bố cục mới giúp các trường thông tin dễ quan sát hơn.
+                </div>
+                <div class="auth-list-item">
+                    <strong>Không đổi chức năng</strong>
+                    Luồng đăng ký và xác thực vẫn hoạt động như hiện tại.
+                </div>
+            </div>
+        </section>
 
-    <div class="mb-3">
-        <label>Họ tên</label>
-        <input asp-for="FullName" class="form-control" />
+        <section class="auth-card">
+            <h2 class="auth-card-title">Đăng ký tài khoản</h2>
+            <p class="auth-card-subtitle">Điền đầy đủ thông tin để bắt đầu sử dụng hệ thống.</p>
+
+            <form asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName">Họ tên</label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email">Email</label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password">Mật khẩu</label>
+                    <input asp-for="Password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ConfirmPassword">Nhập lại mật khẩu</label>
+                    <input asp-for="ConfirmPassword" class="form-control" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="control-label">Chọn vai trò công việc</label>
+                    <select name="role" class="form-select">
+                        <option value="WarehouseStaff">Nhân viên Kho (WarehouseStaff)</option>
+                        <option value="SalesStaff">Nhân viên Kinh doanh (SalesStaff)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Đăng ký</button>
+            </form>
+        </section>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label>Email</label>
-        <input asp-for="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label>Mật khẩu</label>
-        <input asp-for="Password" class="form-control" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label>Nhập lại mật khẩu</label>
-        <input asp-for="ConfirmPassword" class="form-control" />
-    </div>
-
-    <div class="form-group mb-3">
-        <label class="control-label font-weight-bold">Chọn vai trò công việc:</label>
-        <select name="role" class="form-select form-control">
-            <option value="WarehouseStaff">Nhân viên Kho (WarehouseStaff)</option>
-            <option value="SalesStaff">Nhân viên Kinh doanh (SalesStaff)</option>
-        </select>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Đăng ký</button>
-
-</form>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

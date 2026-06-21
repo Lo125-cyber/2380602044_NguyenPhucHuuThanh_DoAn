@@ -17,6 +17,9 @@
 
   let historyLoaded = false;
   let historyPromise = null;
+  let isSending = false;
+  let lastSentMessage = "";
+  let lastSentAt = 0;
 
   const scrollToBottom = () => {
     messages.scrollTop = messages.scrollHeight;
@@ -30,6 +33,30 @@
     }).format(date);
   };
 
+  const getFriendlyErrorMessage = async (response) => {
+    try {
+      const payload = await response.json();
+      if (payload && payload.message) {
+        return payload.message;
+      }
+    } catch (error) {
+    }
+
+    if (response.status === 401) {
+      return "Bạn cần đăng nhập để sử dụng chatbox.";
+    }
+
+    if (response.status === 403) {
+      return "Bạn không có quyền thực hiện thao tác này.";
+    }
+
+    if (response.status === 429) {
+      return "Bạn đang gửi tin nhắn quá nhanh. Vui lòng thử lại sau.";
+    }
+
+    return "Đã xảy ra lỗi khi xử lý câu hỏi. Bạn vui lòng thử lại sau ít phút.";
+  };
+
   const renderMessage = (message) => {
     const wrapper = document.createElement("div");
     wrapper.className = `warehouse-chat__message ${message.isBot ? "is-bot" : "is-user"}`;
@@ -41,10 +68,24 @@
           <span>${formatTime(message.sentAt)}</span>
         </div>
         <p class="warehouse-chat__content"></p>
+        <div class="warehouse-chat__actions"></div>
       </div>
     `;
 
     wrapper.querySelector(".warehouse-chat__content").textContent = message.message;
+
+    if (message.downloadUrl) {
+      const actions = wrapper.querySelector(".warehouse-chat__actions");
+      const downloadLink = document.createElement("a");
+      downloadLink.className = "warehouse-chat__download";
+      downloadLink.href = message.downloadUrl;
+      downloadLink.textContent = `Tải báo cáo Excel${message.downloadFileName ? ` (${message.downloadFileName})` : ""}`;
+      downloadLink.setAttribute("download", message.downloadFileName || "");
+      downloadLink.setAttribute("target", "_blank");
+      downloadLink.setAttribute("rel", "noopener");
+      actions.appendChild(downloadLink);
+    }
+
     messages.appendChild(wrapper);
     scrollToBottom();
   };
@@ -82,7 +123,7 @@
       } catch (error) {
         renderHistory([
           {
-            sender: "Trợ lý kho AI",
+            sender: "Tro ly kho AI",
             message: "Tạm thời chưa tải được lịch sử trò chuyện. Bạn vẫn có thể gửi câu hỏi mới.",
             sentAt: new Date().toISOString(),
             isBot: true
@@ -132,11 +173,26 @@
 
   const sendMessage = async (messageText) => {
     const trimmedMessage = messageText.trim();
-    if (!trimmedMessage) {
+    if (!trimmedMessage || isSending) {
+      return;
+    }
+
+    const now = Date.now();
+    if (lastSentMessage === trimmedMessage.toLowerCase() && now - lastSentAt < 8000) {
+      renderMessage({
+        sender: "Trợ lý kho AI",
+        message: "Bạn vừa gửi nội dung này. Vui lòng chờ thêm một chút hoặc đổi câu hỏi.",
+        sentAt: new Date().toISOString(),
+        isBot: true
+      });
       return;
     }
 
     await loadHistory();
+
+    isSending = true;
+    lastSentMessage = trimmedMessage.toLowerCase();
+    lastSentAt = now;
 
     renderMessage({
       sender: "Bạn",
@@ -161,7 +217,7 @@
       });
 
       if (!response.ok) {
-        throw new Error("Không gửi được tin nhắn.");
+        throw new Error(await getFriendlyErrorMessage(response));
       }
 
       const payload = await response.json();
@@ -171,11 +227,12 @@
       typingIndicator.remove();
       renderMessage({
         sender: "Trợ lý kho AI",
-        message: "Đã xảy ra lỗi khi xử lý câu hỏi. Bạn vui lòng thử lại sau ít phút.",
+        message: error instanceof Error ? error.message : "Đã xảy ra lỗi khi xử lý câu hỏi. Bạn vui lòng thử lại sau ít phút.",
         sentAt: new Date().toISOString(),
         isBot: true
       });
     } finally {
+      isSending = false;
       sendButton.disabled = false;
       input.focus();
     }

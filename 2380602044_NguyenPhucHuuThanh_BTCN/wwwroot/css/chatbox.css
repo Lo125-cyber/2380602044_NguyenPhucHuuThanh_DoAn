@@ -168,6 +168,40 @@
   line-height: 1.5;
 }
 
+.warehouse-chat__actions {
+  margin-top: 10px;
+}
+
+.warehouse-chat__download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--chat-primary-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.warehouse-chat__download::before {
+  content: "Excel";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.12);
+  font-size: 0.72rem;
+}
+
+.warehouse-chat__download:hover {
+  background: rgba(245, 158, 11, 0.22);
+  color: var(--chat-primary-dark);
+}
+
 .warehouse-chat__suggestions {
   display: flex;
   gap: 8px;

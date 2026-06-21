@@ -21,7 +21,7 @@
                     </div>
                     <div class="col-md-4 mb-3">
                         <label asp-for="WarehouseId" class="form-label font-weight-bold">Kho Xuất Hàng</label>
-                        <select asp-for="WarehouseId" class="form-control custom-select" asp-items="ViewBag.WarehouseId" required>
+                        <select asp-for="WarehouseId" class="form-control custom-select js-searchable-select" data-placeholder="Gõ để chọn kho xuất..." asp-items="ViewBag.WarehouseId" required>
                             <option value="">-- Chọn kho hàng xuất --</option>
                         </select>
                         <span asp-validation-for="WarehouseId" class="text-danger"></span>
@@ -73,36 +73,49 @@
         // Nạp danh mục động từ hệ thống đã được Controller chuyển qua JSON
         const rawProducts = @Json.Serialize(ViewBag.Products);
         const rawLocations = @Json.Serialize(ViewBag.Locations);
+        const productItems = rawProducts.map(p => ({ value: p.id, text: `${p.productName} (${p.sku})` }));
+        const locationItems = rawLocations.map(l => ({ value: l.id, text: `${l.locationName} (${l.locationCode})` }));
 
         let itemIndex = 0;
 
+        function buildSearchableField(name, items, placeholder) {
+            const fieldId = `${name.replace(/[\[\].]/g, "_")}_${Math.random().toString(36).slice(2, 7)}`;
+            return `
+                <input type="hidden" name="${name}" class="searchable-value" />
+                <input type="text" class="form-control form-control-sm searchable-select-input" list="${fieldId}" placeholder="${placeholder}" autocomplete="off" required />
+                <datalist id="${fieldId}">
+                    ${items.map(item => `<option value="${item.text}"></option>`).join("")}
+                </datalist>
+            `;
+        }
+
+        function initSearchableRow(row, index) {
+            const productValue = row.querySelector('input[name$=".ProductId"]');
+            const productInput = productValue.nextElementSibling;
+            const productList = productInput.nextElementSibling;
+            const locationValue = row.querySelector('input[name$=".LocationId"]');
+            const locationInput = locationValue.nextElementSibling;
+            const locationList = locationInput.nextElementSibling;
+
+            window.WmsSearchable.bindSearchable(productValue, productInput, productList, productItems, {
+                onSelect: function (item) {
+                    updateSnapshotByValue(item.value, index);
+                }
+            });
+
+            window.WmsSearchable.bindSearchable(locationValue, locationInput, locationList, locationItems);
+        }
+
         function addNewRow() {
-            // Khởi tạo HTML danh sách sản phẩm
-            let productOptions = '<option value="">-- Chọn sản phẩm --</option>';
-            rawProducts.forEach(p => {
-                productOptions += `<option value="${p.id}">${p.productName} (${p.sku})</option>`;
-            });
-
-            // Khởi tạo HTML danh sách vị trí kệ
-            let locationOptions = '<option value="">-- Chọn vị trí --</option>';
-            rawLocations.forEach(l => {
-                locationOptions += `<option value="${l.id}">${l.locationName} (${l.locationCode})</option>`;
-            });
-
-            // Sinh cấu trúc dòng mới đồng bộ với Model GoodsIssueDetail (bao gồm cả Snapshot ẩn)
             const newRow = `
                 <tr id="row-${itemIndex}">
                     <td>
-                        <select name="Details[${itemIndex}].ProductId" class="form-control form-control-sm product-select" onchange="updateSnapshot(this, ${itemIndex})" required>
-                            ${productOptions}
-                        </select>
+                        ${buildSearchableField(`Details[${itemIndex}].ProductId`, productItems, "Gõ để chọn sản phẩm")}
                         <input type="hidden" name="Details[${itemIndex}].ProductNameSnapshot" id="snapshot-name-${itemIndex}" value="" />
                         <input type="hidden" name="Details[${itemIndex}].UnitSnapshot" id="snapshot-unit-${itemIndex}" value="" />
                     </td>
                     <td>
-                        <select name="Details[${itemIndex}].LocationId" class="form-control form-control-sm" required>
-                            ${locationOptions}
-                        </select>
+                        ${buildSearchableField(`Details[${itemIndex}].LocationId`, locationItems, "Gõ để chọn vị trí")}
                     </td>
                     <td>
                         <input type="number" name="Details[${itemIndex}].Quantity" class="form-control form-control-sm text-right" min="1" value="1" required />
@@ -114,6 +127,7 @@
             `;
 
             document.getElementById('detailsContainer').insertAdjacentHTML('beforeend', newRow);
+            initSearchableRow(document.getElementById(`row-${itemIndex}`), itemIndex);
             itemIndex++;
         }
 
@@ -123,8 +137,8 @@
         }
 
         // Tự động cập nhật các dữ liệu Snapshot khi người dùng chọn sản phẩm
-        function updateSnapshot(selectElement, index) {
-            const productId = parseInt(selectElement.value);
+        function updateSnapshotByValue(productIdValue, index) {
+            const productId = parseInt(productIdValue);
             const product = rawProducts.find(p => p.id === productId);
 
             if (product) {
@@ -143,10 +157,9 @@
             rows.forEach((row) => {
                 row.id = `row-${itemIndex}`;
 
-                const selects = row.querySelectorAll('select');
-                selects[0].setAttribute('name', `Details[${itemIndex}].ProductId`);
-                selects[0].setAttribute('onchange', `updateSnapshot(this, ${itemIndex})`);
-                selects[1].setAttribute('name', `Details[${itemIndex}].LocationId`);
+                const searchableValues = row.querySelectorAll('.searchable-value');
+                searchableValues[0].setAttribute('name', `Details[${itemIndex}].ProductId`);
+                searchableValues[1].setAttribute('name', `Details[${itemIndex}].LocationId`);
 
                 // Định dạng lại index cho các thẻ input ẩn Snapshot
                 const hiddenInputs = row.querySelectorAll('input[type="hidden"]');
@@ -161,12 +174,15 @@
                 const btn = row.querySelector('button');
                 btn.setAttribute('onclick', `removeRow(${itemIndex})`);
 
+                updateSnapshotByValue(searchableValues[0].value, itemIndex);
+
                 itemIndex++;
             });
         }
 
         // Trình kích hoạt khi giao diện tải hoàn tất
         document.addEventListener("DOMContentLoaded", function() {
+            window.WmsSearchable.enhanceSelects(document);
             addNewRow();
             document.getElementById('btnAddItem').addEventListener('click', addNewRow);
         });

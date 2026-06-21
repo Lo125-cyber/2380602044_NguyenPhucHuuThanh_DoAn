@@ -4,32 +4,49 @@
     ViewData["Title"] = "Danh sách điều chuyển kho";
 }
 
-<div class="container-fluid mt-4">
-    <div class="card shadow">
-        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-            <h4 class="mb-0">📋 Danh Sách Phiếu Điều Chuyển Hàng</h4>
-            <a asp-action="Create" class="btn btn-light btn-sm font-weight-bold text-info">
-                🔄 Tạo Phiếu Điều Chuyển Mới
-            </a>
+<div class="container-fluid">
+    <div class="hero-panel mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="hero-eyebrow">Điều chuyển nội bộ</span>
+                <h1 class="hero-title">Danh sách phiếu điều chuyển hàng giữa các kho</h1>
+                <p class="hero-subtitle">Theo dõi kho nguồn, kho đích, thời gian và trạng thái thực hiện trong một bố cục gọn gàng, dễ quan sát.</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="hero-actions">
+                    <a asp-action="Create" class="btn btn-info text-white hero-action-btn">Tạo phiếu điều chuyển mới</a>
+                </div>
+            </div>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-bordered table-striped">
-                    <thead class="thead-dark">
+        <div class="summary-strip">
+            <div class="summary-chip">Tổng phiếu điều chuyển<strong>@Model.Count()</strong></div>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="section-toolbar">
+            <div>
+                <h2 class="section-title">Lịch sử điều chuyển</h2>
+                <p class="section-note">Giữ nguyên thao tác xem chi tiết từng phiếu điều chuyển.</p>
+            </div>
+        </div>
+        <div class="table-responsive table-shell">
+            <table class="table app-table align-middle">
+                <thead>
                         <tr>
                             <th style="width: 15%">Mã Điều Chuyển</th>
-                            <th style="width: 25%">🏢 Kho Xuất (Nguồn)</th>
-                            <th style="width: 25%">🏢 Kho Nhập (Đích)</th>
+                            <th style="width: 25%">Kho Xuất (Nguồn)</th>
+                            <th style="width: 25%">Kho Nhập (Đích)</th>
                             <th style="width: 15%">Ngày Thực Hiện</th>
                             <th style="width: 10%">Trạng Thái</th>
                             <th style="width: 10%" class="text-center">Thao tác</th>
                         </tr>
-                    </thead>
-                    <tbody>
+                </thead>
+                <tbody>
                         @if (!Model.Any())
                         {
                             <tr>
-                                <td colspan="6" class="text-center text-muted">Chưa có lệnh điều chuyển kho nào được thực hiện.</td>
+                                <td colspan="6" class="text-center table-empty">Chưa có lệnh điều chuyển kho nào được thực hiện.</td>
                             </tr>
                         }
                         else
@@ -37,24 +54,23 @@
                             foreach (var item in Model)
                             {
                                 <tr>
-                                    <td class="font-weight-bold text-info">@item.TransferNo</td>
-                                    <td>@item.SourceWarehouse?.WarehouseName</td>
-                                    <td>@item.DestinationWarehouse?.WarehouseName</td>
+                                    <td class="data-code">@item.TransferNo</td>
+                                    <td><span class="pill-badge pill-slate">@item.SourceWarehouse?.WarehouseName</span></td>
+                                    <td><span class="pill-badge pill-blue">@item.DestinationWarehouse?.WarehouseName</span></td>
                                     <td>@item.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
                                     <td>
-                                        <span class="badge badge-success px-2 py-1">@item.Status</span>
+                                        <span class="pill-badge pill-amber">@item.Status</span>
                                     </td>
                                     <td class="text-center">
-                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">
-                                            👁️ Xem Chi Tiết
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info btn-sm">
+                                            Xem chi tiết
                                         </a>
                                     </td>
                                 </tr>
                             }
                         }
-                    </tbody>
-                </table>
-            </div>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

@@ -3,34 +3,79 @@
     ViewData["Title"] = "Danh sách Kho hàng";
 }
 
-<div class="container mt-4">
-    <h2>Danh sách Kho hàng</h2>
-    <p><a asp-action="Create" class="btn btn-success">+ Thêm mới</a></p>
-    <table class="table table-hover shadow-sm border">
-        <thead class="table-primary">
-            <tr>
-                <th>Mã kho</th>
-                <th>Tên kho</th>
-                <th>Địa chỉ</th>
-                <th>Đã xóa</th>
-                <th>Chức năng</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@Html.DisplayFor(modelItem => item.WarehouseCode)</td>
-                    <td>@Html.DisplayFor(modelItem => item.WarehouseName)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Address)</td>
-                    <td>@(item.IsDeleted ? "Có" : "Không")</td>
-                    <td>
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Sửa</a> |
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Chi tiết</a> |
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Xóa</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<div class="container-fluid">
+    <div class="hero-panel mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="hero-eyebrow">Quản lý hệ thống</span>
+                <h1 class="hero-title">Danh sách kho hàng</h1>
+                <p class="hero-subtitle">Hiển thị kho hàng theo bố cục rõ ràng hơn để tránh cột chức năng bị chèn đè hoặc xuống dòng lộn xộn.</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="hero-actions">
+                    <a asp-action="Create" class="btn btn-success hero-action-btn">Thêm kho mới</a>
+                </div>
+            </div>
+        </div>
+        <div class="summary-strip">
+            <div class="summary-chip">Tổng kho hàng<strong>@Model.Count()</strong></div>
+            <div class="summary-chip">Đang hoạt động<strong>@Model.Count(x => !x.IsDeleted)</strong></div>
+            <div class="summary-chip">Đã xóa<strong>@Model.Count(x => x.IsDeleted)</strong></div>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="section-toolbar">
+            <div>
+                <h2 class="section-title">Danh sách chi tiết</h2>
+                <p class="section-note">Giữ nguyên đầy đủ chức năng thêm, sửa, xem chi tiết và xóa.</p>
+            </div>
+        </div>
+        <div class="table-responsive table-shell">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã kho</th>
+                        <th>Tên kho</th>
+                        <th>Địa chỉ</th>
+                        <th>Trạng thái</th>
+                        <th class="text-center" style="min-width: 220px;">Chức năng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center table-empty">Chưa có kho hàng nào trong hệ thống.</td>
+                        </tr>
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr class="@(item.IsDeleted ? "muted-row" : "")">
+                            <td class="data-code">@Html.DisplayFor(modelItem => item.WarehouseCode)</td>
+                            <td class="fw-bold">@Html.DisplayFor(modelItem => item.WarehouseName)</td>
+                            <td class="text-soft">@Html.DisplayFor(modelItem => item.Address)</td>
+                            <td>
+                                @if (item.IsDeleted)
+                                {
+                                    <span class="pill-badge pill-red">Đã xóa</span>
+                                }
+                                else
+                                {
+                                    <span class="pill-badge pill-green">Hoạt động</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="action-group">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">Sửa</a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Chi tiết</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

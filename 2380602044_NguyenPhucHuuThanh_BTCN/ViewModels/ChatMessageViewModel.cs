@@ -6,6 +6,10 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.ViewModels
 
         public string Message { get; set; } = string.Empty;
 
+        public string? DownloadUrl { get; set; }
+
+        public string? DownloadFileName { get; set; }
+
         public DateTime SentAt { get; set; }
 
         public bool IsBot { get; set; }

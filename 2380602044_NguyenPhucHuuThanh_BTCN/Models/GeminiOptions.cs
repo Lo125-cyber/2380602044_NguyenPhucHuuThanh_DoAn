@@ -8,6 +8,12 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Models
 
         public string Model { get; set; } = "gemini-3.5-flash";
 
-        public string Endpoint { get; set; } = "https://generativelanguage.googleapis.com/v1beta/models";
+        public string BaseUrl { get; set; } = "https://generativelanguage.googleapis.com";
+
+        public int TimeoutSeconds { get; set; } = 30;
+
+        public double Temperature { get; set; } = 0.2;
+
+        public int MaxOutputTokens { get; set; } = 800;
     }
 }

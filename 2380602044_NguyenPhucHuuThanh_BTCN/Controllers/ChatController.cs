@@ -1,4 +1,4 @@
-using System.Text.Json;
+using System.Net;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Services;
 using _2380602044_NguyenPhucHuuThanh_BTCN.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -8,71 +8,84 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
     [Route("[controller]")]
     public class ChatController : Controller
     {
-        private const string SessionKey = "WarehouseAiChatHistory";
-        private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
         private readonly IChatService _chatService;
+        private readonly IChatHistoryService _chatHistoryService;
+        private readonly IChatRateLimitService _chatRateLimitService;
+        private readonly ILogger<ChatController> _logger;
 
-        public ChatController(IChatService chatService)
+        public ChatController(
+            IChatService chatService,
+            IChatHistoryService chatHistoryService,
+            IChatRateLimitService chatRateLimitService,
+            ILogger<ChatController> logger)
         {
             _chatService = chatService;
+            _chatHistoryService = chatHistoryService;
+            _chatRateLimitService = chatRateLimitService;
+            _logger = logger;
         }
 
         [HttpGet("history")]
         public IActionResult History()
         {
-            var history = GetHistory();
+            var history = _chatHistoryService.GetHistory(HttpContext.Session, _chatService.GetWelcomeMessages);
             return Json(history);
         }
 
         [HttpPost("send")]
-        public async Task<IActionResult> Send([FromBody] ChatMessageViewModel request, CancellationToken cancellationToken)
+        public async Task<IActionResult> Send([FromBody] ChatSendRequestViewModel request, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(request?.Message))
             {
                 return BadRequest(new { message = "Nội dung tin nhắn không được để trống." });
             }
 
-            var history = GetHistory();
+            var trimmedMessage = request.Message.Trim();
+            var spamError = await _chatRateLimitService.ValidateAsync(HttpContext, trimmedMessage, cancellationToken);
+            if (spamError != null)
+            {
+                return StatusCode(StatusCodes.Status429TooManyRequests, new { message = spamError });
+            }
+
+            var history = _chatHistoryService.GetHistory(HttpContext.Session, _chatService.GetWelcomeMessages);
             var userMessage = new ChatMessageViewModel
             {
-                Sender = string.IsNullOrWhiteSpace(User.Identity?.Name) ? "Bạn" : User.Identity!.Name!,
-                Message = request.Message.Trim(),
+                Sender = string.IsNullOrWhiteSpace(User.Identity?.Name) ? "Ban" : User.Identity!.Name!,
+                Message = trimmedMessage,
                 SentAt = DateTime.Now,
                 IsBot = false
             };
 
             history.Add(userMessage);
 
-            var botReply = await _chatService.GetBotReplyAsync(userMessage.Message, User, cancellationToken);
-            history.Add(botReply);
-
-            SaveHistory(history);
-
-            return Json(new
+            try
             {
-                userMessage,
-                botMessage = botReply
-            });
-        }
+                var botReply = await _chatService.GetBotReplyAsync(userMessage.Message, User, cancellationToken);
+                history.Add(botReply);
+                _chatHistoryService.SaveHistory(HttpContext.Session, history);
 
-        private List<ChatMessageViewModel> GetHistory()
-        {
-            var sessionData = HttpContext.Session.GetString(SessionKey);
-
-            if (string.IsNullOrWhiteSpace(sessionData))
-            {
-                var welcomeMessages = _chatService.GetWelcomeMessages().ToList();
-                SaveHistory(welcomeMessages);
-                return welcomeMessages;
+                return Json(new
+                {
+                    userMessage,
+                    botMessage = botReply
+                });
             }
-
-            return JsonSerializer.Deserialize<List<ChatMessageViewModel>>(sessionData, JsonOptions)
-                ?? _chatService.GetWelcomeMessages().ToList();
-        }
-
-        private void SaveHistory(List<ChatMessageViewModel> history)
-        {
-            HttpContext.Session.SetString(SessionKey, JsonSerializer.Serialize(history, JsonOptions));
+            catch (ChatRequestException ex)
+            {
+                return StatusCode((int)ex.StatusCode, new { message = ex.Message });
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                return StatusCode((int)HttpStatusCode.RequestTimeout, new { message = "Yêu cầu đã bị hủy." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected chatbox error.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    message = "Chatbox tạm thời không phản hồi. Vui lòng thử lại sau ít phút."
+                });
+            }
         }
     }
 }

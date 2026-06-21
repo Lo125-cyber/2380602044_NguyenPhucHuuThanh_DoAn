@@ -45,10 +45,12 @@
                             {
                                 <tr>
                                     <td>@(index++)</td>
-                                    <td><span class="badge badge-secondary">@item.Product?.SKU</span></td>
+                                    <td>
+                                        <span class="pill-badge pill-slate data-code">@item.Product?.SKU</span>
+                                    </td>
                                     <td><strong>@item.Product?.ProductName</strong></td>
                                     <td><span class="text-success">📍 @item.Location?.LocationName</span></td>
-                                    <td class="text-right text-primary font-weight-bold">@item.Quantity</td>
+                                    <td class="text-end text-primary fw-bold">@item.Quantity</td>
                                 </tr>
                             }
                         }
@@ -64,6 +66,7 @@
 
             <div class="mt-4">
                 <a asp-action="Index" class="btn btn-secondary px-4">Quay lại danh sách</a>
+                <a asp-action="ExportExcel" asp-route-id="@Model.Id" class="btn btn-success px-4 ml-2">Xuất Excel</a>
             </div>
         </div>
     </div>

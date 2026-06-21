@@ -1,48 +1,57 @@
-﻿using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
+using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Models;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Repositories;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Services;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. C?u h?nh h? th?ng Authentication (Cookie làm g?c + Google làm c?ng ph?)
 builder.Services.AddAuthentication()
-.AddGoogle(options =>
-{
-    options.ClientId = builder.Configuration["Authentication:Google:ClientId"];
-    options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
-});
+    .AddGoogle(options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? string.Empty;
+        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? string.Empty;
+    });
 
-// Socket
 builder.Services.AddSignalR();
 
-
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(GeminiOptions.SectionName));
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<OtpService>();
-builder.Services.AddHttpClient<IChatService, ChatService>();
-builder.Services.AddSession(options => {
-    options.IdleTimeout = TimeSpan.FromMinutes(1);
+builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<IChatHistoryService, ChatHistoryService>();
+builder.Services.AddScoped<IChatRateLimitService, ChatRateLimitService>();
+builder.Services.AddScoped<IPermissionService, PermissionService>();
+builder.Services.AddScoped<IInventoryQueryService, InventoryQueryService>();
+builder.Services.AddScoped<IReportExportService, ReportExportService>();
+builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
+builder.Services.AddHttpClient<IGeminiService, GeminiService>((serviceProvider, client) =>
+{
+    var options = serviceProvider.GetRequiredService<IOptions<GeminiOptions>>().Value;
+    client.Timeout = TimeSpan.FromSeconds(Math.Max(5, options.TimeoutSeconds));
+});
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(20);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
 });
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    // Cấu hình quy tắc mật khẩu
     options.Password.RequiredLength = 6;
-    options.Password.RequireNonAlphanumeric = true; // Ký tự đặc biệt
-    options.Password.RequireUppercase = true;       // Chữ hoa
+    options.Password.RequireNonAlphanumeric = true;
+    options.Password.RequireUppercase = true;
     options.Password.RequireLowercase = true;
     options.Password.RequireDigit = true;
     options.Password.RequiredUniqueChars = 1;
 
-    // Cấu hình khóa tài khoản nếu nhập sai nhiều lần (tùy chọn)
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     options.Lockout.MaxFailedAccessAttempts = 5;
 })
@@ -58,7 +67,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddTransient<_2380602044_NguyenPhucHuuThanh_BTCN.Repositories.IEmailSender, _2380602044_NguyenPhucHuuThanh_BTCN.Repositories.EmailSender>();
+builder.Services.AddTransient<IEmailSender, _2380602044_NguyenPhucHuuThanh_BTCN.Repositories.EmailSender>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -80,18 +90,10 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-//SEED Roles 
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager =
-        scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-
-    string[] roles =
-    {
-        "Admin",
-        "WarehouseStaff",
-        "SalesStaff"
-    };
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    string[] roles = ["Admin", "WarehouseStaff", "SalesStaff"];
 
     foreach (var role in roles)
     {
@@ -101,14 +103,11 @@ using (var scope = app.Services.CreateScope())
         }
     }
 }
-// SEED ADMIN
+
 using (var scope = app.Services.CreateScope())
 {
-    var userManager =
-        scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-
-    string email = "admin@gmail.com";
-
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    const string email = "admin@gmail.com";
     var admin = await userManager.FindByEmailAsync(email);
 
     if (admin == null)
@@ -121,10 +120,9 @@ using (var scope = app.Services.CreateScope())
         };
 
         await userManager.CreateAsync(admin, "Admin@123");
-
         await userManager.AddToRoleAsync(admin, "Admin");
     }
 }
-// socket
+
 app.MapHub<_2380602044_NguyenPhucHuuThanh_BTCN.Hubs.ChatHub>("/chatHub");
 app.Run();

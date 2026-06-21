@@ -1,58 +1,95 @@
-﻿@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.StockCount
+@model _2380602044_NguyenPhucHuuThanh_BTCN.Models.StockCount
+
+@{
+    var generatedAdjustments = ViewBag.GeneratedAdjustments as IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Models.StockAdjustment>;
+}
+
+<div class="mb-3">
+    <div><strong>Mã phiếu:</strong> @Model.CountNo</div>
+    <div><strong>Kho:</strong> @Model.Warehouse?.WarehouseName</div>
+    <div><strong>Ngày kiểm kê:</strong> @Model.CountDate.ToString("dd/MM/yyyy HH:mm")</div>
+    <div><strong>Người tạo:</strong> @(Model.CreatedByUser?.FullName ?? Model.CreatedByUser?.Email ?? "--")</div>
+</div>
 
 <div class="table-responsive">
     <table class="table table-bordered table-striped table-hover align-middle">
         <thead class="thead-dark">
             <tr>
-                <th style="width: 8%;" class="text-center">STT</th>
-                <th style="width: 17%;">Mã SKU</th>
-                <th style="width: 40%;">Tên Sản Phẩm Kiểm Đếm</th>
-                <th style="width: 15%;" class="text-center">Vị Trí Kệ</th>
-                <th style="width: 20%;" class="text-right">Số Thực Tế (Actual)</th>
+                <th class="text-center">STT</th>
+                <th>SKU</th>
+                <th>Sản phẩm</th>
+                <th>Vị trí</th>
+                <th class="text-right">Hệ thống</th>
+                <th class="text-right">Thực tế</th>
+                <th class="text-right">Chênh lệch</th>
+                <th>Lý do</th>
             </tr>
         </thead>
         <tbody>
-            @* ✅ SỬA LỖI CRASH: Thay .Any() bằng .Count để tránh lỗi Runtime Binder trên kiểu tập hợp dynamic *@
             @if (Model.Details == null || Model.Details.Count == 0)
             {
                 <tr>
-                    <td colspan="5" class="text-center text-muted py-4">
-                        <i class="fas fa-box-open mr-2"></i> Không tìm thấy danh sách sản phẩm nào được ghi nhận trong đợt kiểm kê này.
-                    </td>
+                    <td colspan="8" class="text-center text-muted py-4">Không có dòng kiểm kê nào.</td>
                 </tr>
             }
             else
             {
-                int stt = 1;
-                @* ✅ SỬA VÒNG LẶP: Đảm bảo duyệt qua danh sách thực thể mạnh *@
+                var stt = 1;
                 foreach (var detail in Model.Details)
                 {
                     <tr>
-                        <td class="text-center text-secondary font-weight-bold">@(stt++)</td>
-                        <td class="font-weight-bold text-dark">
-                            @(detail.Product?.SKU ?? "Chưa cập nhật")
-                        </td>
-                        <td class="text-dark">
-                            @(detail.Product?.ProductName ?? "Sản phẩm không tồn tại")
-                        </td>
-                        <td class="text-center">
-                            @if (detail.Location != null)
-                            {
-                                <span class="badge badge-info p-2 shadow-sm" style="font-size: 0.85rem;">
-                                    📍 @detail.Location.LocationCode
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="text-muted font-italic">-- Không có --</span>
-                            }
-                        </td>
-                        <td class="text-right font-weight-bold text-success" style="font-size: 1.1rem;">
-                            @detail.ActualQty.ToString("N0")
-                        </td>
+                        <td class="text-center">@(stt++)</td>
+                        <td>@(detail.Product?.SKU ?? "--")</td>
+                        <td>@(detail.Product?.ProductName ?? "--")</td>
+                        <td>@(detail.Location?.LocationCode ?? "--")</td>
+                        <td class="text-right">@detail.SystemQty.ToString("N0")</td>
+                        <td class="text-right">@detail.ActualQty.ToString("N0")</td>
+                        <td class="text-right @(detail.Difference == 0 ? "text-secondary" : detail.Difference > 0 ? "text-success" : "text-danger")">@detail.Difference.ToString("N0")</td>
+                        <td>@(detail.DifferenceReason ?? "--")</td>
                     </tr>
                 }
             }
         </tbody>
     </table>
+</div>
+
+<div class="mt-4">
+    <h5>Phiếu điều chỉnh phát sinh</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Mã phiếu</th>
+                    <th>Chênh lệch</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (generatedAdjustments == null || !generatedAdjustments.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">Không phát sinh phiếu điều chỉnh.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var adjustment in generatedAdjustments)
+                    {
+                        <tr>
+                            <td>@adjustment.AdjustmentNo</td>
+                            <td>@adjustment.AdjustQty</td>
+                            <td>@adjustment.Status</td>
+                            <td><a asp-controller="StockAdjustments" asp-action="Details" asp-route-id="@adjustment.Id" class="btn btn-sm btn-outline-info">Xem phiếu</a></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-secondary px-4">Quay lại danh sách</a>
+    <a asp-action="ExportExcel" asp-route-id="@Model.Id" class="btn btn-success px-4 ml-2">Xuất Excel</a>
 </div>

@@ -1,92 +1,213 @@
-﻿@model IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Models.Product>
+@model IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Models.Product>
 
 @{
-    ViewData["Title"] = "Danh sách Sản phẩm";
+    ViewData["Title"] = "Danh sách sản phẩm";
+    var currentSearch = Context.Request.Query["searchString"].ToString();
 }
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-            <h1 class="text-primary fw-bold mb-0">Quản Lý Sản Phẩm</h1>
-            <p class="text-muted mb-0">Xem và cấu hình danh mục sản phẩm, định mức tồn kho tối thiểu/tối đa</p>
+<div class="container-fluid">
+    <div class="hero-panel mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="hero-eyebrow">Danh mục hàng hóa</span>
+                <h1 class="hero-title">Quản lý sản phẩm và định mức tồn kho</h1>
+                <p class="hero-subtitle">Xem nhanh SKU, nhóm hàng, đơn vị tính và ngưỡng tồn kho để kiểm soát danh mục một cách trực quan hơn.</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="hero-actions">
+                    <a asp-action="Create" class="btn btn-primary hero-action-btn">Tạo sản phẩm mới</a>
+                </div>
+            </div>
         </div>
-        <a asp-action="Create" class="btn btn-primary btn-lg shadow-sm">
-            Tạo Sản Phẩm Mới
-        </a>
+        <div class="summary-strip">
+            <div class="summary-chip">Tổng sản phẩm<strong>@Model.Count()</strong></div>
+            <div class="summary-chip">Đang hoạt động<strong>@Model.Count(x => !x.IsDeleted)</strong></div>
+            <div class="summary-chip">Ngừng sử dụng<strong>@Model.Count(x => x.IsDeleted)</strong></div>
+        </div>
     </div>
 
-    <div class="card shadow-sm border-0 rounded-3">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light text-uppercase fs-7">
-                        <tr>
-                            <th class="ps-4 py-3">@Html.DisplayNameFor(model => model.SKU)</th>
-                            <th class="py-3">@Html.DisplayNameFor(model => model.ProductName)</th>
-                            <th class="py-3">@Html.DisplayNameFor(model => model.Category)</th>
-                            <th class="py-3 text-center">@Html.DisplayNameFor(model => model.Unit)</th>
-                            <th class="py-3 text-center">Định mức (Min / Max)</th>
-                            <th class="py-3">Trạng thái</th>
-                            <th class="py-3 text-center" style="width: 200px;">Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (!Model.Any())
-                        {
-                            <tr>
-                                <td colspan="7" class="text-center py-5 text-muted">
-                                    Không có sản phẩm nào trong hệ thống.
-                                </td>
-                            </tr>
-                        }
-                        @foreach (var item in Model)
-                        {
-                            <tr class="@(item.IsDeleted ? "table-light text-muted" : "")">
-                                <td class="ps-4 fw-bold text-secondary">
-                                    @Html.DisplayFor(modelItem => item.SKU)
-                                </td>
-                                <td class="fw-semibold text-dark">
-                                    @Html.DisplayFor(modelItem => item.ProductName)
-                                    @if (!string.IsNullOrEmpty(item.Description))
-                                    {
-                                        <small class="d-block text-muted fw-normal text-truncate" style="max-width: 250px;">
-                                            @item.Description
-                                        </small>
-                                    }
-                                </td>
-                                <td>
-                                    <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 rounded">
-                                        @Html.DisplayFor(modelItem => item.Category.CategoryCode)
-                                    </span>
-                                </td>
-                                <td class="text-center">@Html.DisplayFor(modelItem => item.Unit)</td>
-                                <td class="text-center">
-                                    <span class="text-danger fw-semibold">@item.MinStock</span>
-                                    <span class="text-muted">/</span>
-                                    <span class="text-success fw-semibold">@item.MaxStock</span>
-                                </td>
-                                <td>
-                                    @if (item.IsDeleted)
-                                    {
-                                        <span class="badge bg-danger-subtle text-danger px-2.5 py-1.5 rounded">Đã xóa</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-success-subtle text-success px-2.5 py-1.5 rounded">Hoạt động</span>
-                                    }
-                                </td>
-                                <td class="text-center pe-4">
-                                    <div class="btn-group btn-group-sm" role="group">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning">Sửa</a>
-                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info">Chi tiết</a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">Xóa</a>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    <div class="content-card">
+        <div class="section-toolbar">
+            <div>
+                <h2 class="section-title">Danh sách sản phẩm</h2>
+                <p class="section-note">Dữ liệu được giữ nguyên chức năng, chỉ tối ưu cách hiển thị để dễ đọc hơn.</p>
             </div>
+            <form asp-action="Index" method="get" class="toolbar-search">
+                <div class="input-group">
+                    <div class="autocomplete-shell">
+                        <input type="text"
+                               id="productSearch"
+                               name="searchString"
+                               class="form-control"
+                               placeholder="Tìm theo tên, SKU, danh mục..."
+                               value="@currentSearch"
+                               autocomplete="off" />
+                        <div id="productAutocomplete" class="autocomplete-menu"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary ms-2">Tìm</button>
+                </div>
+            </form>
+        </div>
+        <div class="table-responsive table-shell">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4 py-3">@Html.DisplayNameFor(model => model.SKU)</th>
+                        <th class="py-3">@Html.DisplayNameFor(model => model.ProductName)</th>
+                        <th class="py-3">@Html.DisplayNameFor(model => model.Category)</th>
+                        <th class="py-3 text-center">@Html.DisplayNameFor(model => model.Unit)</th>
+                        <th class="py-3 text-center">Định mức (Min / Max)</th>
+                        <th class="py-3">Trạng thái</th>
+                        <th class="py-3 text-center" style="width: 200px;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center table-empty">
+                                Không có sản phẩm nào trong hệ thống.
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr class="@(item.IsDeleted ? "muted-row" : "")">
+                            <td class="ps-4 fw-bold text-secondary">
+                                @Html.DisplayFor(modelItem => item.SKU)
+                            </td>
+                            <td class="fw-semibold text-dark">
+                                @Html.DisplayFor(modelItem => item.ProductName)
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    <small class="d-block text-muted fw-normal text-truncate" style="max-width: 250px;">
+                                        @item.Description
+                                    </small>
+                                }
+                            </td>
+                            <td>
+                                <span class="pill-badge pill-slate">
+                                    @item.Category?.CategoryName
+                                </span>
+                            </td>
+                            <td class="text-center">@Html.DisplayFor(modelItem => item.Unit)</td>
+                            <td class="text-center">
+                                <span class="text-danger fw-semibold">@item.MinStock</span>
+                                <span class="text-muted">/</span>
+                                <span class="text-success fw-semibold">@item.MaxStock</span>
+                            </td>
+                            <td>
+                                @if (item.IsDeleted)
+                                {
+                                    <span class="pill-badge pill-red">Đã xóa</span>
+                                }
+                                else
+                                {
+                                    <span class="pill-badge pill-green">Hoạt động</span>
+                                }
+                            </td>
+                            <td class="text-center pe-4">
+                                <div class="btn-group btn-group-sm action-group" role="group">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning">Sửa</a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info">Chi tiết</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">Xóa</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const input = document.getElementById("productSearch");
+            const menu = document.getElementById("productAutocomplete");
+            let timer;
+
+            if (!input || !menu) return;
+
+            function closeMenu() {
+                menu.classList.remove("is-open");
+                menu.innerHTML = "";
+            }
+
+            function renderSection(title, items, template) {
+                if (!items || !items.length) return "";
+
+                return `
+                    <div class="autocomplete-section">
+                        <div class="autocomplete-title">${title}</div>
+                        ${items.map(template).join("")}
+                    </div>
+                `;
+            }
+
+            function openMenu(data) {
+                const html = [
+                    renderSection("Gợi ý từ khóa", data.keywords, item => `
+                        <button type="button" class="autocomplete-item" data-value="${item}">
+                            <strong>${item}</strong>
+                        </button>
+                    `),
+                    renderSection("Gợi ý sản phẩm", data.products, item => `
+                        <button type="button" class="autocomplete-item" data-value="${item.searchValue}">
+                            <strong>${item.label}</strong>
+                            <span>${item.subLabel}</span>
+                        </button>
+                    `)
+                ].join("");
+
+                if (!html) {
+                    closeMenu();
+                    return;
+                }
+
+                menu.innerHTML = html;
+                menu.classList.add("is-open");
+            }
+
+            menu.addEventListener("click", function (event) {
+                const button = event.target.closest(".autocomplete-item");
+                if (!button) return;
+
+                input.value = button.dataset.value || "";
+                closeMenu();
+            });
+
+            input.addEventListener("input", function () {
+                const term = input.value.trim();
+                clearTimeout(timer);
+
+                if (term.length < 2) {
+                    closeMenu();
+                    return;
+                }
+
+                timer = setTimeout(async function () {
+                    try {
+                        const response = await fetch(`@Url.Action("Autocomplete", "Products")?term=${encodeURIComponent(term)}`);
+                        if (!response.ok) {
+                            closeMenu();
+                            return;
+                        }
+
+                        const data = await response.json();
+                        openMenu(data);
+                    } catch {
+                        closeMenu();
+                    }
+                }, 180);
+            });
+
+            document.addEventListener("click", function (event) {
+                if (!event.target.closest(".autocomplete-shell")) {
+                    closeMenu();
+                }
+            });
+        })();
+    </script>
+}

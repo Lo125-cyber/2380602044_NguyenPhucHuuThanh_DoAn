@@ -42,7 +42,7 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 .ThenBy(l => l.LocationName)
                 .ToList();
 
-            return View(await PaginatedList<Location>.CreateAsync(sortedLocations.AsQueryable(), pageNumber < 1 ? 1 : pageNumber, PageSize));
+            return View(await PaginatedList<Location>.CreateAsync(sortedLocations, pageNumber < 1 ? 1 : pageNumber, PageSize));
         }
 
         [HttpGet]

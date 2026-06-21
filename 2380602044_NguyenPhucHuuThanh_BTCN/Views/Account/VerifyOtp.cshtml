@@ -1,33 +1,49 @@
-﻿@{
+@{
     ViewData["Title"] = "Xác thực OTP";
     var email = TempData["Email"]?.ToString() ?? Context.Request.Query["email"].ToString();
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white text-center">
-                    <h4>Nhập mã xác thực OTP</h4>
+<div class="auth-shell">
+    <div class="auth-grid">
+        <section class="auth-hero">
+            <div>
+                <span class="hero-eyebrow">Xác thực</span>
+                <h1 class="hero-title">Hoàn tất đăng ký bằng mã OTP</h1>
+                <p class="hero-subtitle">Một mã xác thực đã được gửi đến email của bạn. Nhập đúng mã để kích hoạt tài khoản và tiếp tục vào hệ thống.</p>
+            </div>
+            <div class="auth-list">
+                <div class="auth-list-item">
+                    <strong>Email nhận mã</strong>
+                    @email
                 </div>
-                <div class="card-body">
-                    <p class="text-center text-muted">
-                        Chúng tôi đã gửi mã xác thực về email <strong>@email</strong>. Vui lòng kiểm tra và nhập vào ô bên dưới.
-                    </p>
-
-                    <form asp-controller="Account" asp-action="VerifyOtp" method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-                        <input type="hidden" name="email" value="@email" />
-
-                        <div class="mb-3">
-                            <label class="form-label">Mã OTP (6 số)</label>
-                            <input type="text" name="otp" class="form-control text-center fs-4" placeholder="000000" 換 maxlength="6" required />
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Xác nhận đăng ký</button>
-                    </form>
+                <div class="auth-list-item">
+                    <strong>Mã gồm 6 ký tự số</strong>
+                    Kiểm tra hộp thư đến hoặc thư rác nếu bạn chưa thấy email.
                 </div>
             </div>
-        </div>
+        </section>
+
+        <section class="auth-card">
+            <h2 class="auth-card-title">Nhập mã OTP</h2>
+            <p class="auth-card-subtitle">Xác nhận đăng ký bằng mã được gửi tới địa chỉ email của bạn.</p>
+
+            <form asp-controller="Account" asp-action="VerifyOtp" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" name="email" value="@email" />
+
+                <div class="mb-4">
+                    <label class="form-label">Mã OTP (6 số)</label>
+                    <input type="text" name="otp" class="form-control text-center fs-4" placeholder="000000" maxlength="6" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Xác nhận đăng ký</button>
+            </form>
+        </section>
     </div>
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

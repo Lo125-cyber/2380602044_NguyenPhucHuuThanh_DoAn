@@ -80,6 +80,7 @@
 
             <div class="mt-4">
                 <a asp-action="Index" class="btn btn-secondary px-4">🔙 Quay lại danh sách</a>
+                <a asp-action="ExportExcel" asp-route-id="@Model.Id" class="btn btn-success px-4 ml-2">📥 Xuất Excel</a>
                 <button class="btn btn-primary px-4 ml-2" onclick="window.print()">🖨️ In Phiếu Xuất</button>
             </div>
         </div>

@@ -4,27 +4,43 @@
     ViewData["Title"] = "Quản lý phiếu nhập kho";
 }
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="text-dark mb-0">📥 Quản Lý Phiếu Nhập Kho</h2>
-        <a asp-action="Create" class="btn btn-primary">➕ Tạo Phiếu Nhập Mới</a>
+<div class="container-fluid">
+    <div class="hero-panel mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="hero-eyebrow">Nghiệp vụ nhập kho</span>
+                <h1 class="hero-title">Quản lý phiếu nhập kho rõ ràng và dễ theo dõi</h1>
+                <p class="hero-subtitle">Tập trung vào mã phiếu, thời gian nhập, kho hàng và người lập để kiểm tra lịch sử nhập kho nhanh hơn.</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="hero-actions">
+                    <a asp-action="Create" class="btn btn-primary hero-action-btn">Tạo phiếu nhập mới</a>
+                </div>
+            </div>
+        </div>
+        <div class="summary-strip">
+            <div class="summary-chip">Tổng phiếu nhập<strong>@Model.Count()</strong></div>
+        </div>
     </div>
 
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="alert alert-success alert-dismissible fade show content-card border-0" role="alert">
             @TempData["SuccessMessage"]
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
 
-    <div class="card shadow">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead class="bg-dark text-white">
+    <div class="content-card">
+        <div class="section-toolbar">
+            <div>
+                <h2 class="section-title">Danh sách phiếu nhập</h2>
+                <p class="section-note">Giữ nguyên luồng tạo phiếu và xem chi tiết từng lần nhập hàng.</p>
+            </div>
+        </div>
+        <div class="table-responsive table-shell">
+            <table class="table app-table align-middle">
+                <thead>
                         <tr>
                             <th>Mã Phiếu Nhập</th>
                             <th>Ngày Nhập Kho</th>
@@ -32,31 +48,32 @@
                             <th>Người Lập Phiếu</th>
                             <th class="text-center">Thao tác</th>
                         </tr>
-                    </thead>
-                    <tbody>
+                </thead>
+                <tbody>
                         @foreach (var item in Model)
                         {
                             <tr>
-                                <td><strong class="text-primary">@item.ReceiptNo</strong></td>
+                                <td><strong class="data-code">@item.ReceiptNo</strong></td>
                                 <td>@item.ReceiptDate.ToString("dd/MM/yyyy HH:mm")</td>
+
                                 <td>
-                                    <span class="badge badge-info">@item.Warehouse?.WarehouseCode</span> - @item.Warehouse?.WarehouseName
+                                    <span class="pill-badge pill-slate">@item.Warehouse?.WarehouseName</span>
                                 </td>
-                                <td>👤 @item.CreatedByUser?.FullName</td>
+
+                                <td>@item.CreatedByUser?.FullName</td>
                                 <td class="text-center">
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Xem chi tiết</a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info btn-sm">Xem chi tiết</a>
                                 </td>
                             </tr>
                         }
                         @if (!Model.Any())
                         {
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4">Chưa có phiếu nhập kho nào được ghi nhận.</td>
+                                <td colspan="5" class="text-center table-empty">Chưa có phiếu nhập kho nào được ghi nhận.</td>
                             </tr>
                         }
-                    </tbody>
-                </table>
-            </div>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

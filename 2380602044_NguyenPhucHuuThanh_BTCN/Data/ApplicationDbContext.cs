@@ -74,6 +74,22 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Data
                 .WithMany()
                 .HasForeignKey(g => g.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Inventory>()
+                .HasIndex(i => new { i.ProductId, i.WarehouseId, i.LocationId })
+                .IsUnique();
+
+            builder.Entity<StockCount>()
+                .HasIndex(s => s.CountNo)
+                .IsUnique();
+
+            builder.Entity<StockAdjustment>()
+                .HasIndex(s => s.AdjustmentNo)
+                .IsUnique();
+
+            builder.Entity<StockAdjustment>()
+                .Property(s => s.RowVersion)
+                .IsRowVersion();
         }
     }
 }

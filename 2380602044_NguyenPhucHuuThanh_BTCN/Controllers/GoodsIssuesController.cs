@@ -1,5 +1,7 @@
 ﻿using _2380602044_NguyenPhucHuuThanh_BTCN.Data;
 using _2380602044_NguyenPhucHuuThanh_BTCN.Models;
+using _2380602044_NguyenPhucHuuThanh_BTCN.Services;
+using ClosedXML.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -16,10 +18,12 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
     public class GoodsIssuesController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly IInventoryTransactionService _inventoryTransactionService;
 
-        public GoodsIssuesController(ApplicationDbContext context)
+        public GoodsIssuesController(ApplicationDbContext context, IInventoryTransactionService inventoryTransactionService)
         {
             _context = context;
+            _inventoryTransactionService = inventoryTransactionService;
         }
 
         // GET: GoodsIssues
@@ -54,6 +58,66 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             }
 
             return View(goodsIssue);
+        }
+
+        public async Task<IActionResult> ExportExcel(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var goodsIssue = await _context.GoodsIssues
+                .Include(g => g.CreatedByUser)
+                .Include(g => g.Warehouse)
+                .Include(g => g.Details!)
+                    .ThenInclude(d => d.Product)
+                .Include(g => g.Details!)
+                    .ThenInclude(d => d.Location)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (goodsIssue == null)
+            {
+                return NotFound();
+            }
+
+            using var workbook = new XLWorkbook();
+            var worksheet = workbook.Worksheets.Add("PhieuXuat");
+
+            worksheet.Cell(1, 1).Value = "CHI TIET PHIEU XUAT KHO";
+            worksheet.Range(1, 1, 1, 6).Merge().Style.Font.SetBold().Font.FontSize = 16;
+
+            worksheet.Cell(3, 1).Value = "Ma phieu";
+            worksheet.Cell(3, 2).Value = goodsIssue.IssueNo;
+            worksheet.Cell(4, 1).Value = "Kho xuat";
+            worksheet.Cell(4, 2).Value = goodsIssue.Warehouse?.WarehouseName ?? string.Empty;
+            worksheet.Cell(5, 1).Value = "Ngay xuat";
+            worksheet.Cell(5, 2).Value = goodsIssue.IssueDate;
+            worksheet.Cell(5, 2).Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
+            worksheet.Cell(6, 1).Value = "Nguoi lap";
+            worksheet.Cell(6, 2).Value = goodsIssue.CreatedByUser?.FullName ?? string.Empty;
+
+            WriteHeaderRow(worksheet, 8, "STT", "SKU", "Ten san pham", "Vi tri", "So luong", "Don vi");
+
+            var row = 9;
+            var stt = 1;
+            foreach (var detail in goodsIssue.Details ?? [])
+            {
+                worksheet.Cell(row, 1).Value = stt++;
+                worksheet.Cell(row, 2).Value = detail.Product?.SKU ?? string.Empty;
+                worksheet.Cell(row, 3).Value = string.IsNullOrWhiteSpace(detail.ProductNameSnapshot) ? detail.Product?.ProductName ?? string.Empty : detail.ProductNameSnapshot;
+                worksheet.Cell(row, 4).Value = detail.Location?.LocationName ?? string.Empty;
+                worksheet.Cell(row, 5).Value = detail.Quantity;
+                worksheet.Cell(row, 6).Value = string.IsNullOrWhiteSpace(detail.UnitSnapshot) ? detail.Product?.Unit ?? string.Empty : detail.UnitSnapshot;
+                row++;
+            }
+
+            worksheet.Columns().AdjustToContents();
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"PhieuXuat_{goodsIssue.IssueNo}.xlsx");
         }
 
         // ==========================================
@@ -142,21 +206,15 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                             throw new Exception($"Sản phẩm '{prodName}' tại vị trí '{locName}' không đủ số lượng tồn kho để xuất! (Tồn hiện tại: {currentQty}, Yêu cầu xuất: {detail.Quantity})");
                         }
 
-                        // Thực hiện trừ số lượng tồn kho trực tiếp
-                        inventory.Quantity -= detail.Quantity;
-
-                        // 3. Khởi tạo bản ghi Nhật ký giao dịch kho (InventoryTransaction) lưu vết lịch sử
-                        var invTransaction = new InventoryTransaction
-                        {
-                            ProductId = detail.ProductId,
-                            WarehouseId = goodsIssue.WarehouseId,
-                            LocationId = detail.LocationId,
-                            TransactionType = "GI", // GI: Goods Issue (Xuất kho)
-                            ReferenceNo = goodsIssue.IssueNo,
-                            Quantity = -detail.Quantity, // Số âm thể hiện lượng xuất giảm đi
-                            TransactionDate = DateTime.Now
-                        };
-                        _context.InventoryTransactions.Add(invTransaction);
+                        await _inventoryTransactionService.ApplyChangeAsync(
+                            detail.ProductId,
+                            goodsIssue.WarehouseId,
+                            detail.LocationId,
+                            -detail.Quantity,
+                            "GI",
+                            goodsIssue.IssueNo,
+                            goodsIssue.CreatedByUserId,
+                            "Xuat kho tu phieu xuat.");
                     }
 
                     await _context.SaveChangesAsync();
@@ -269,6 +327,17 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         private bool GoodsIssueExists(int id)
         {
             return _context.GoodsIssues.Any(e => e.Id == id);
+        }
+
+        private static void WriteHeaderRow(IXLWorksheet worksheet, int row, params string[] headers)
+        {
+            for (var i = 0; i < headers.Length; i++)
+            {
+                var cell = worksheet.Cell(row, i + 1);
+                cell.Value = headers[i];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.LightGray;
+            }
         }
     }
 }

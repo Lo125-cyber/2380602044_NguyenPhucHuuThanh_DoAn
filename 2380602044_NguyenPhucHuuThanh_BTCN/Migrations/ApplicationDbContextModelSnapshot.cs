@@ -377,9 +377,10 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
 
                     b.HasIndex("LocationId");
 
-                    b.HasIndex("ProductId");
-
                     b.HasIndex("WarehouseId");
+
+                    b.HasIndex("ProductId", "WarehouseId", "LocationId")
+                        .IsUnique();
 
                     b.ToTable("Inventories");
                 });
@@ -395,6 +396,13 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
                     b.Property<int>("LocationId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PerformedByUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
@@ -403,14 +411,16 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
 
                     b.Property<string>("ReferenceNo")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("TransactionDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("TransactionType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("WarehouseId")
                         .HasColumnType("int");
@@ -418,6 +428,8 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("LocationId");
+
+                    b.HasIndex("PerformedByUserId");
 
                     b.HasIndex("ProductId");
 
@@ -595,12 +607,25 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("ActualQty")
+                        .HasColumnType("int");
+
                     b.Property<int>("AdjustQty")
                         .HasColumnType("int");
 
                     b.Property<string>("AdjustmentNo")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ApprovedByUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -613,16 +638,59 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
 
                     b.Property<string>("Reason")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("RejectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RejectedByUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RejectedReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("StockCountDetailId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StockCountId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SystemQty")
+                        .HasColumnType("int");
 
                     b.Property<int>("WarehouseId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AdjustmentNo")
+                        .IsUnique();
+
+                    b.HasIndex("ApprovedByUserId");
+
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("LocationId");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("RejectedByUserId");
+
+                    b.HasIndex("StockCountDetailId");
+
+                    b.HasIndex("StockCountId");
 
                     b.HasIndex("WarehouseId");
 
@@ -642,12 +710,24 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
 
                     b.Property<string>("CountNo")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("WarehouseId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CountNo")
+                        .IsUnique();
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("WarehouseId");
 
@@ -667,6 +747,10 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
 
                     b.Property<int>("Difference")
                         .HasColumnType("int");
+
+                    b.Property<string>("DifferenceReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<int>("LocationId")
                         .HasColumnType("int");
@@ -957,6 +1041,11 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.ApplicationUser", "PerformedByUser")
+                        .WithMany()
+                        .HasForeignKey("PerformedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
@@ -970,6 +1059,8 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
                         .IsRequired();
 
                     b.Navigation("Location");
+
+                    b.Navigation("PerformedByUser");
 
                     b.Navigation("Product");
 
@@ -1011,6 +1102,16 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
 
             modelBuilder.Entity("_2380602044_NguyenPhucHuuThanh_BTCN.Models.StockAdjustment", b =>
                 {
+                    b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.ApplicationUser", "ApprovedByUser")
+                        .WithMany()
+                        .HasForeignKey("ApprovedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.ApplicationUser", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.Location", "Location")
                         .WithMany()
                         .HasForeignKey("LocationId")
@@ -1023,26 +1124,58 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.ApplicationUser", "RejectedByUser")
+                        .WithMany()
+                        .HasForeignKey("RejectedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.StockCountDetail", "StockCountDetail")
+                        .WithMany()
+                        .HasForeignKey("StockCountDetailId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.StockCount", "StockCount")
+                        .WithMany()
+                        .HasForeignKey("StockCountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.Warehouse", "Warehouse")
                         .WithMany()
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("ApprovedByUser");
+
+                    b.Navigation("CreatedByUser");
+
                     b.Navigation("Location");
 
                     b.Navigation("Product");
+
+                    b.Navigation("RejectedByUser");
+
+                    b.Navigation("StockCount");
+
+                    b.Navigation("StockCountDetail");
 
                     b.Navigation("Warehouse");
                 });
 
             modelBuilder.Entity("_2380602044_NguyenPhucHuuThanh_BTCN.Models.StockCount", b =>
                 {
+                    b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.ApplicationUser", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("_2380602044_NguyenPhucHuuThanh_BTCN.Models.Warehouse", "Warehouse")
                         .WithMany()
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CreatedByUser");
 
                     b.Navigation("Warehouse");
                 });

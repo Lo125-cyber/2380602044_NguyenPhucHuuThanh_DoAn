@@ -1,73 +1,68 @@
-﻿@model IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Models.StockAdjustment>
+@model IEnumerable<_2380602044_NguyenPhucHuuThanh_BTCN.Models.StockAdjustment>
 
 @{
     ViewData["Title"] = "Danh sách điều chỉnh kho";
 }
 
-<div class="container-fluid mt-4">
-    <div class="card shadow">
-        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
-            <h4 class="mb-0 font-weight-bold">⚖️ Danh Sách Phiếu Điều Chỉnh Tồn Kho</h4>
-            <a asp-action="Create" class="btn btn-dark btn-sm font-weight-bold">
-                ➕ Tạo Phiếu Điều Chỉnh Mới
-            </a>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-bordered table-striped">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th style="width: 12%">Mã Điều Chỉnh</th>
-                            <th style="width: 25%">Sản Phẩm</th>
-                            <th style="width: 10%">Kho Hàng</th>
-                            <th style="width: 10%">Vị Trí Kệ</th>
-                            <th style="width: 13%" class="text-right">Số Lượng Lệch</th>
-                            <th style="width: 15%">Ngày Thực Hiện</th>
-                            <th style="width: 15%">Lý Do Điều Chỉnh</th>
-                            <th style="width: 10%" class="text-center">Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (!Model.Any())
-                        {
-                            <tr>
-                                <td colspan="8" class="text-center text-muted">Chưa có phiếu điều chỉnh tồn kho nào được lập.</td>
-                            </tr>
-                        }
-                        else
-                        {
-                            foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td class="font-weight-bold text-dark">@item.AdjustmentNo</td>
-                                    <td>
-                                        <span class="font-weight-bold">@item.Product?.ProductName</span>
-                                    </td>
-                                    <td><span class="badge badge-secondary">@item.Warehouse?.WarehouseCode</span></td>
-                                    <td><span class="badge badge-dark">@item.Location?.LocationCode</span></td>
-                                    <td class="text-right font-weight-bold">
-                                        @if (item.AdjustQty > 0)
-                                        {
-                                            <span class="text-success">+@item.AdjustQty.ToString("N0")</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="text-danger">@item.AdjustQty.ToString("N0")</span>
-                                        }
-                                    </td>
-                                    <td>@item.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
-                                    <td class="text-muted" style="font-size: 0.9rem;">@item.Reason</td>
-                                    <td class="text-center">
-                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm py-1">
-                                            👁️ Chi Tiết
-                                        </a>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                    </tbody>
-                </table>
+<div class="container-fluid">
+    <div class="hero-panel mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="hero-eyebrow">Điều chỉnh tồn kho</span>
+                <h1 class="hero-title">Theo dõi phiếu điều chỉnh chênh lệch kho</h1>
+                <p class="hero-subtitle">Phiếu điều chỉnh chỉ cập nhật tồn sau khi được duyệt và mọi thay đổi đều ghi nhật ký tồn kho.</p>
             </div>
+            <div class="col-lg-4">
+                <div class="hero-actions">
+                    <a asp-action="Create" class="btn btn-dark hero-action-btn">Tạo phiếu điều chỉnh mới</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="table-responsive table-shell">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Sản phẩm</th>
+                        <th>Kho</th>
+                        <th>Vị trí</th>
+                        <th class="text-right">Chênh lệch</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Người tạo</th>
+                        <th>Lý do</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center table-empty">Chưa có phiếu điều chỉnh tồn kho nào.</td>
+                        </tr>
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="data-code">@item.AdjustmentNo</td>
+                            <td>@item.Product?.ProductName</td>
+                            <td>@item.Warehouse?.WarehouseName</td>
+                            <td>@item.Location?.LocationCode</td>
+                            <td class="text-right @(item.AdjustQty >= 0 ? "text-success" : "text-danger")">@item.AdjustQty.ToString("N0")</td>
+                            <td>@item.Status</td>
+                            <td>@item.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@(item.CreatedByUser?.FullName ?? item.CreatedByUser?.Email ?? "--")</td>
+                            <td>@item.Reason</td>
+                            <td class="text-center">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info btn-sm">Chi tiết</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

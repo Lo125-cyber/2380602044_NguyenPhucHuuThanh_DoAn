@@ -61,27 +61,8 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         // GET: InventoryTransactions/Create
         public IActionResult Create()
         {
-            ViewData["LocationId"] =
-                new SelectList(
-                    _context.Locations
-                        .Where(l => !l.IsDeleted),
-                    "Id",
-                    "LocationName");
-
-            ViewData["ProductId"] =
-                new SelectList(
-                    _context.Products
-                        .Where(p => !p.IsDeleted),
-                    "Id",
-                    "ProductName");
-
-            ViewData["WarehouseId"] =
-                new SelectList(
-                    _context.Warehouses
-                        .Where(w => !w.IsDeleted),
-                    "Id",
-                    "WarehouseName");
-            return View();
+            TempData["ErrorMessage"] = "Nhat ky ton kho chi duoc tao tu nghiep vu kho, khong tao thu cong.";
+            return RedirectToAction(nameof(Index));
         }
 
         // POST: InventoryTransactions/Create
@@ -91,69 +72,15 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,ProductId,WarehouseId,LocationId,TransactionType,ReferenceNo,Quantity,TransactionDate")] InventoryTransaction inventoryTransaction)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(inventoryTransaction);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["LocationId"] =
-                new SelectList(
-                    _context.Locations.Where(l => !l.IsDeleted),
-                    "Id",
-                    "LocationName",
-                    inventoryTransaction.LocationId);
-
-            ViewData["ProductId"] =
-                new SelectList(
-                    _context.Products.Where(p => !p.IsDeleted),
-                    "Id",
-                    "ProductName",
-                    inventoryTransaction.ProductId);
-
-            ViewData["WarehouseId"] =
-                new SelectList(
-                    _context.Warehouses.Where(w => !w.IsDeleted),
-                    "Id",
-                    "WarehouseName",
-                    inventoryTransaction.WarehouseId);
-            return View(inventoryTransaction);
+            TempData["ErrorMessage"] = "Nhat ky ton kho chi duoc tao tu nghiep vu kho, khong tao thu cong.";
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: InventoryTransactions/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var inventoryTransaction = await _context.InventoryTransactions.FindAsync(id);
-            if (inventoryTransaction == null)
-            {
-                return NotFound();
-            }
-            ViewData["LocationId"] =
-                new SelectList(
-                    _context.Locations.Where(l => !l.IsDeleted),
-                    "Id",
-                    "LocationName",
-                    inventoryTransaction.LocationId);
-
-            ViewData["ProductId"] =
-                new SelectList(
-                    _context.Products.Where(p => !p.IsDeleted),
-                    "Id",
-                    "ProductName",
-                    inventoryTransaction.ProductId);
-
-            ViewData["WarehouseId"] =
-                new SelectList(
-                    _context.Warehouses.Where(w => !w.IsDeleted),
-                    "Id",
-                    "WarehouseName",
-                    inventoryTransaction.WarehouseId);
-            return View(inventoryTransaction);
+            TempData["ErrorMessage"] = "Nhat ky ton kho khong duoc sua thu cong.";
+            return RedirectToAction(nameof(Index));
         }
 
         // POST: InventoryTransactions/Edit/5
@@ -163,73 +90,15 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,ProductId,WarehouseId,LocationId,TransactionType,ReferenceNo,Quantity,TransactionDate")] InventoryTransaction inventoryTransaction)
         {
-            if (id != inventoryTransaction.Id)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(inventoryTransaction);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!InventoryTransactionExists(inventoryTransaction.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["LocationId"] =
-                new SelectList(
-                    _context.Locations.Where(l => !l.IsDeleted),
-                    "Id",
-                    "LocationName",
-                    inventoryTransaction.LocationId);
-
-            ViewData["ProductId"] =
-                new SelectList(
-                    _context.Products.Where(p => !p.IsDeleted),
-                    "Id",
-                    "ProductName",
-                    inventoryTransaction.ProductId);
-
-            ViewData["WarehouseId"] =
-                new SelectList(
-                    _context.Warehouses.Where(w => !w.IsDeleted),
-                    "Id",
-                    "WarehouseName",
-                    inventoryTransaction.WarehouseId);
-            return View(inventoryTransaction);
+            TempData["ErrorMessage"] = "Nhat ky ton kho khong duoc sua thu cong.";
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: InventoryTransactions/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var inventoryTransaction = await _context.InventoryTransactions
-                .Include(i => i.Location)
-                .Include(i => i.Product)
-                .Include(i => i.Warehouse)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (inventoryTransaction == null)
-            {
-                return NotFound();
-            }
-
-            return View(inventoryTransaction);
+            TempData["ErrorMessage"] = "Nhat ky ton kho khong duoc xoa thu cong.";
+            return RedirectToAction(nameof(Index));
         }
 
         // POST: InventoryTransactions/Delete/5
@@ -237,13 +106,7 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var inventoryTransaction = await _context.InventoryTransactions.FindAsync(id);
-            if (inventoryTransaction != null)
-            {
-                _context.InventoryTransactions.Remove(inventoryTransaction);
-            }
-
-            await _context.SaveChangesAsync();
+            TempData["ErrorMessage"] = "Nhat ky ton kho khong duoc xoa thu cong.";
             return RedirectToAction(nameof(Index));
         }
 

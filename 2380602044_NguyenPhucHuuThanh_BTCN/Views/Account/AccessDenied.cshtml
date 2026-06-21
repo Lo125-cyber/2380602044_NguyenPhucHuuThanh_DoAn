@@ -1,3 +1,15 @@
-﻿<h2 class="text-danger">
-    Bạn không có quyền truy cập chức năng này!
-</h2>
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<div class="status-shell">
+    <div class="status-card">
+        <div class="status-icon">!</div>
+        <h1 class="page-title">Bạn không có quyền truy cập chức năng này</h1>
+        <p class="page-subtitle">Tài khoản hiện tại chưa được cấp quyền phù hợp để mở màn hình này. Vui lòng quay lại trang chủ hoặc đăng nhập bằng tài khoản có quyền tương ứng.</p>
+        <div class="page-link-row justify-content-center">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Về trang chủ</a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary">Đăng nhập tài khoản khác</a>
+        </div>
+    </div>
+</div>

@@ -4,31 +4,48 @@
 }
 
 <div class="container mt-4">
-    <div class="jumbotron bg-light p-4 rounded shadow-sm">
-        <h1 class="display-5 text-primary">📦 Hệ Thống Quản Lý Kho (WMS)</h1>
-        <p class="lead">Chào mừng bạn đã quay trở lại hệ thống điều phối hàng hóa thời gian thực.</p>
+    <div class="hero-panel home-hero">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-8">
+                <span class="hero-eyebrow">WMS</span>
+                <h1 class="hero-title">Hệ thống quản lý kho</h1>
+                <p class="hero-subtitle">Theo dõi xuất, nhập và tồn kho trên một giao diện rõ ràng hơn, giúp thao tác hằng ngày nhanh và dễ quan sát.</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="summary-strip mt-0 justify-content-lg-end">
+                    <div class="summary-chip">Vai trò hiện tại<strong>@(User.Identity?.IsAuthenticated == true ? User.FindFirst(ClaimTypes.Role)?.Value ?? "Người dùng" : "Khách")</strong></div>
+                </div>
+            </div>
+        </div>
     </div>
 
     @if (User.Identity != null && User.Identity.IsAuthenticated)
     {
-        <div class="row mt-4">
-            <div class="col-md-7">
-                <div class="card p-3 shadow-sm">
-                    <h5>📊 Hoạt động trong ca trực</h5>
-                    <p class="text-muted">Nhân viên kho phối hợp với Sales tại khung chat bên cạnh để cập nhật trạng thái xuất nhập kệ hàng nhanh nhất.</p>
+        <div class="row mt-4 g-4">
+            <div class="col-lg-5">
+                <div class="content-card p-4 h-100">
+                    <h5 class="fw-bold mb-2">Truy cập nhanh</h5>
+                    <p class="text-soft">Chọn nhóm chức năng ở thanh điều hướng để vào đúng màn hình nghiệp vụ mà không thay đổi luồng xử lý hiện có.</p>
+                    <div class="summary-strip">
+                        <div class="summary-chip">Điều hướng<strong>Menu trên cùng</strong></div>
+                        <div class="summary-chip">Tra cứu<strong>Tồn kho, hàng hóa</strong></div>
+                    </div>
                 </div>
             </div>
 
-            <div class="col-md-5">
-                <div class="card shadow">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">💬 Kênh Chat Nội Bộ Staff</h5>
-                        <span class="badge bg-success">Online</span>
+            <div class="col-lg-7">
+                <div class="chat-card h-100">
+                    <div class="chat-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1 fw-bold">Kênh chat nội bộ</h5>
+                            <p class="text-soft small mb-0">Trao đổi nhanh.</p>
+                        </div>
+                        <span class="pill-badge pill-green">Online</span>
                     </div>
-                    <div class="card-body bg-light" id="messagesList" style="height: 320px; overflow-y: auto; font-size: 14px;">
+                    <div class="card-body chat-body" id="messagesList" style="height: 320px; overflow-y: auto; font-size: 14px;">
                         <div class="text-center text-muted my-2" id="chatLoading">System: Đang kết nối máy chủ Socket...</div>
                     </div>
-                    <div class="card-footer bg-white">
+                    <div class="card-footer bg-white border-0 p-3">
                         <div class="input-group">
                             <input type="text" id="messageInput" class="form-control" placeholder="Nhập tin nhắn phối hợp kho..." autocomplete="off" />
                             <button class="btn btn-primary" id="sendButton" type="button">Gửi</button>

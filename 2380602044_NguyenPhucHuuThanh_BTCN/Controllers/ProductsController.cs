@@ -18,8 +18,10 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? searchString, int pageNumber = 1)
+        public async Task<IActionResult> Index(string? searchString, string? term, int pageNumber = 1)
         {
+            searchString = string.IsNullOrWhiteSpace(searchString) ? term : searchString;
+
             var products = await _context.Products
                 .Include(p => p.Category)
                 .AsNoTracking()
@@ -43,30 +45,57 @@ namespace _2380602044_NguyenPhucHuuThanh_BTCN.Controllers
                 .ThenBy(p => p.SKU)
                 .ToList();
 
-            return View(await PaginatedList<Product>.CreateAsync(sortedProducts.AsQueryable(), pageNumber < 1 ? 1 : pageNumber, PageSize));
+            return View(await PaginatedList<Product>.CreateAsync(sortedProducts, pageNumber < 1 ? 1 : pageNumber, PageSize));
         }
 
         [HttpGet]
-        public async Task<IActionResult> Autocomplete(string term)
+        public async Task<IActionResult> Autocomplete(string? term)
         {
+            if (string.IsNullOrWhiteSpace(term))
+            {
+                return Json(new { keywords = Array.Empty<string>(), products = Array.Empty<object>() });
+            }
+
             var products = await _context.Products
                 .Include(p => p.Category)
                 .AsNoTracking()
                 .Where(p => !p.IsDeleted)
                 .ToListAsync();
 
-            var result = products
+            var matchedProducts = products
                 .Where(p =>
                     SearchTextHelper.ContainsNormalized(p.SKU, term) ||
                     SearchTextHelper.ContainsNormalized(p.ProductName, term) ||
                     SearchTextHelper.ContainsNormalized(p.Category?.CategoryCode, term) ||
-                    SearchTextHelper.ContainsNormalized(p.Category?.CategoryName, term))
-                .Select(p => $"{p.ProductName} ({p.SKU})")
+                    SearchTextHelper.ContainsNormalized(p.Category?.CategoryName, term) ||
+                    SearchTextHelper.ContainsNormalized(p.Description, term))
+                .ToList();
+
+            var keywords = matchedProducts
+                .SelectMany(p => new[]
+                {
+                    p.ProductName,
+                    p.SKU,
+                    p.Category?.CategoryName,
+                    p.Category?.CategoryCode
+                })
+                .Where(x => SearchTextHelper.ContainsNormalized(x, term))
+                .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Distinct()
                 .Take(3)
                 .ToList();
 
-            return Json(result);
+            var productSuggestions = matchedProducts
+                .Select(p => new
+                {
+                    label = p.ProductName,
+                    searchValue = p.ProductName,
+                    subLabel = $"{p.SKU} • {p.Category?.CategoryName ?? "Chưa phân loại"}"
+                })
+                .Take(5)
+                .ToList();
+
+            return Json(new { keywords, products = productSuggestions });
         }
 
         public async Task<IActionResult> Details(int? id)
